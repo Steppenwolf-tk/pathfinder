@@ -926,6 +926,23 @@ function enqueue(fn, noUndo = false){
     .finally(() => { if(--pending === 0){ status('', false); scheduleElev(); scheduleAuto(); } save(); render(); renderRoutes(); });
 }
 
+// Odcinki wodne zapisane jako linia prosta (np. policzone starszą wersją albo bez internetu) próbujemy policzyć jeszcze raz.
+// Podmieniamy je tylko wtedy, gdy wyjdzie prawdziwa trasa po rzece.
+function retryStraight(){
+  enqueue(async () => {
+    const idx = segs.map((sg, i) => sg && sg.mode === 'water' && sg.approx && !sg.direct && !sg.pending && pts[i + 1] ? i : -1).filter(i => i >= 0);
+    if(!idx.length) return 'clean';
+    let fixed = 0;
+    for(const i of idx){
+      status('przeliczam odcinek po wodzie...', true);
+      const r = await waterSeg([pts[i].lat, pts[i].lng], [pts[i + 1].lat, pts[i + 1].lng], true);
+      if(!r.approx){ segs[i] = r; fixed++; }
+    }
+    if(fixed) toast(`Przeliczyłem ${fixed === 1 ? 'odcinek, który był' : fixed + ' odcinki, które były'} linią prostą. Trasa idzie teraz po rzece.`, 4000);
+    return fixed ? undefined : 'clean';
+  }, true);
+}
+
 function addPoint(ll){
   enqueue(async () => {
     pts.push({lat:ll.lat, lng:ll.lng, mode});
@@ -1709,6 +1726,7 @@ async function openRoute(id, btn){
     if(all.length) map.fitBounds(L.latLngBounds(all), fitPad());
     return 'clean';
   });
+  retryStraight();
 }
 
 async function deleteRoute(id, btn){
@@ -2075,7 +2093,7 @@ render();
 measurePeek();
 if(brokenSegs.length){
   enqueue(async () => { for(const i of brokenSegs) if(pts[i + 1]) segs[i] = await computeSeg(i); return 'clean'; }, true);
-}else if(segs.length){ scheduleElev(); scheduleAuto(); }
+}else if(segs.length){ scheduleElev(); scheduleAuto(); retryStraight(); }
 prefetch();
 // tryb aplikacji na telefonie: pliki apki trzymane w pamięci, żeby startowała bez zasięgu
 if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
