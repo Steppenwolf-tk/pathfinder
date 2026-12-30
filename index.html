@@ -626,20 +626,32 @@ async function ensureTiles(keys, quiet = false){
 const getGraph = () => graph || (graph = buildGraph());
 
 // Graf sieci wodnej. Kafelki tną rzeki na kawałki, a uproszczona geometria nie zawsze ma wspólny punkt
-// w miejscu ujścia dopływu, więc koniec każdej linii doczepiamy do najbliższej innej linii w promieniu 30 m.
+// w miejscu ujścia dopływu albo na granicy kafelków. Dlatego:
+// 1) punkty bliżej niż ~15 m traktujemy jako jeden węzeł (różne zaokrąglenia w sąsiednich kafelkach),
+// 2) koniec każdej linii doczepiamy do najbliższej innej linii w promieniu 30 m,
+// 3) urwany koniec, który dalej nie ma połączenia, doczepiamy do innego kawałka sieci w promieniu 150 m
+//    (tylko do innej składowej, żeby nie skracać meandrów tej samej rzeki).
 function buildGraph(){
   const nodes = new Map(), adj = new Map(), edges = [], edgeLine = [], ends = [];
-  const key = p => p[0] + ',' + p[1];
+  const W = 0.0002, wgrid = new Map();
+  const weld = p => {
+    const i = Math.floor(p[0] / W), j = Math.floor(p[1] / W);
+    for(let di = -1; di <= 1; di++) for(let dj = -1; dj <= 1; dj++)
+      for(const k of wgrid.get((i + di) + ':' + (j + dj)) || []) if(hav(nodes.get(k), p) < 15) return k;
+    const k = p[0] + ',' + p[1]; nodes.set(k, p);
+    const c = i + ':' + j; let l = wgrid.get(c); if(!l) wgrid.set(c, l = []); l.push(k);
+    return k;
+  };
   const link = (a, b, d) => { let l = adj.get(a); if(!l) adj.set(a, l = []); l.push([b, d]); };
   let lid = 0;
   for(const lines of tileLines.values()) for(const l of lines){
-    lid++; let prev = null;
+    lid++; let prev = null, first = null;
     for(const p of l){
-      const k = key(p); if(!nodes.has(k)) nodes.set(k, p);
-      if(prev !== null && prev !== k){ const d = hav(nodes.get(prev), p); link(prev, k, d); link(k, prev, d); edges.push([prev, k]); edgeLine.push(lid); }
+      const k = weld(p); if(first === null) first = k;
+      if(prev !== null && prev !== k){ const d = hav(nodes.get(prev), nodes.get(k)); link(prev, k, d); link(k, prev, d); edges.push([prev, k]); edgeLine.push(lid); }
       prev = k;
     }
-    ends.push([key(l[0]), lid], [key(l[l.length - 1]), lid]);
+    if(first !== null && prev !== first) ends.push([first, lid], [prev, lid]);
   }
   const G = 0.003, grid = new Map(), gk = (i, j) => i + ':' + j;
   edges.forEach(([a, b], ei) => {
@@ -648,31 +660,46 @@ function buildGraph(){
       for(let j = Math.floor(Math.min(A[1], B[1]) / G); j <= Math.floor(Math.max(A[1], B[1]) / G); j++){ const c = gk(i, j); let l = grid.get(c); if(!l) grid.set(c, l = []); l.push(ei); }
   });
   let jn = 0;
-  for(const [k, line] of ends){
+  const attach = (k, maxD, skip) => {
     const p = nodes.get(k), kx = Math.cos(p[0]*R) * 111320, ky = 110540, gi = Math.floor(p[0] / G), gj = Math.floor(p[1] / G);
     let best = null; const seen = new Set();
     for(let i = gi - 1; i <= gi + 1; i++) for(let j = gj - 1; j <= gj + 1; j++) for(const ei of grid.get(gk(i, j)) || []){
-      if(seen.has(ei) || edgeLine[ei] === line) continue; seen.add(ei);
-      const [a, b] = edges[ei], A = nodes.get(a), B = nodes.get(b);
+      if(seen.has(ei)) continue; seen.add(ei);
+      const [a, b] = edges[ei];
+      if(a === k || b === k || skip(ei, a)) continue;
+      const A = nodes.get(a), B = nodes.get(b);
       const ax = (A[1]-p[1])*kx, ay = (A[0]-p[0])*ky, dx = (B[1]-A[1])*kx, dy = (B[0]-A[0])*ky, L2 = dx*dx + dy*dy;
       const t = L2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy) / L2)) : 0, d = Math.hypot(ax + t*dx, ay + t*dy);
-      if(d <= 30 && (!best || d < best.d)) best = {d, a, b, t, pt:[A[0] + t*(B[0]-A[0]), A[1] + t*(B[1]-A[1])]};
+      if(d <= maxD && (!best || d < best.d)) best = {d, a, b, pt:[A[0] + t*(B[0]-A[0]), A[1] + t*(B[1]-A[1])]};
     }
-    if(!best) continue;
+    if(!best) return false;
     const J = 'j' + (jn++);
     nodes.set(J, best.pt);
     const da = hav(best.pt, nodes.get(best.a)), db = hav(best.pt, nodes.get(best.b));
     link(J, best.a, da); link(best.a, J, da); link(J, best.b, db); link(best.b, J, db);
     link(J, k, best.d); link(k, J, best.d);
-  }
+    return true;
+  };
+  for(const [k, line] of ends) attach(k, 30, ei => edgeLine[ei] === line);
   // spójne składowe sieci - osobny kanał przy brzegu nie łączy się z rzeką
-  const comp = new Map(); let cid = 0;
-  for(const n of adj.keys()){
-    if(comp.has(n)) continue;
-    const st = [n]; comp.set(n, cid);
-    while(st.length){ const u = st.pop(); for(const [v] of adj.get(u)) if(!comp.has(v)){ comp.set(v, cid); st.push(v); } }
-    cid++;
+  const components = () => {
+    const comp = new Map(); let cid = 0;
+    for(const n of adj.keys()){
+      if(comp.has(n)) continue;
+      const st = [n]; comp.set(n, cid);
+      while(st.length){ const u = st.pop(); for(const [v] of adj.get(u)) if(!comp.has(v)){ comp.set(v, cid); st.push(v); } }
+      cid++;
+    }
+    return comp;
+  };
+  let comp = components();
+  let bridged = 0;
+  for(const [k] of ends){
+    if((adj.get(k) || []).length !== 1) continue;
+    const c = comp.get(k);
+    if(attach(k, 150, (ei, a) => comp.get(a) === c)) bridged++;
   }
+  if(bridged) comp = components();
   return {nodes, adj, edges, comp};
 }
 
@@ -734,34 +761,55 @@ async function computeSeg(i){
 }
 
 async function waterSeg(a, b){
-  if(hav(a, b) > MAX_WATER){ toast('Odcinek wodny dłuższy niż 100 km w linii prostej. Dodaj punkt pośredni.'); return mkSeg('water', [a, b], true); }
+  const crow = hav(a, b);
+  if(crow > MAX_WATER){ toast('Odcinek wodny dłuższy niż 100 km w linii prostej. Dodaj punkt pośredni.'); return mkSeg('water', [a, b], true); }
+  // Zaczynamy od wąskiego pasa kafelków wzdłuż linii prostej. Jeśli rzeka z niego wychodzi (meandry, doliny),
+  // idziemy za nią: dociągamy kafelki tam, gdzie urywa się sieć wody połączona ze startem albo metą.
+  const keys = new Set(corridorTiles(a, b));
+  await ensureTiles([...keys]);
   let near = false;
-  const tries = [corridorTiles(a, b), tilesIn(bboxOf(a, b, 0.3))];
-  for(const keys of tries){
-    if(keys.length > 160) continue;
-    await ensureTiles(keys);
+  for(let round = 0; round < 16; round++){
     const g = getGraph();
-    if(!g.edges.length) continue;
-    const ca = snapAll(g, a), cb = snapAll(g, b);
+    if(!g.edges.length) break;
+    const ca = snapAll(g, a), cb = snapAll(g, b), compsA = [], compsB = [];
     let best = null;
+    for(const [c, sa] of ca) if(sa.d <= MAX_SNAP) compsA.push(c);
     for(const [c, sb] of cb){
       if(sb.d > MAX_SNAP) continue;
-      near = true;
+      near = true; compsB.push(c);
       const sa = ca.get(c);
-      if(!sa) continue;
+      if(!sa || sa.d > MAX_SNAP) continue;   // oba punkty muszą leżeć przy tej samej sieci wody
       const score = sa.d + sb.d;
       if(!best || score < best.score) best = {sa, sb, score};
     }
-    if(!best) continue;
-    // Oba punkty leżą na wodzie, której nie ma w sieci rzek (jezioro, starorzecze, zalew): dojścia do najbliższej rzeki
-    // byłyby dłuższe niż prosty odcinek między punktami. Wtedy płyniemy na wprost, zamiast wracać do rzeki.
-    if(best.score >= hav(a, b) * 0.9) return Object.assign(mkSeg('water', [a, b]), {direct:true});
-    const path = waterPath(g, best.sa, best.sb);
-    if(!path) continue;
-    // punkty zostają tam, gdzie je postawiłeś - linia dochodzi do osi rzeki
-    return mkSeg('water', dedupe([a, ...path, b]));
+    if(best){
+      // Oba punkty leżą na wodzie, której nie ma w sieci rzek (jezioro, starorzecze, zalew): dojścia do najbliższej rzeki
+      // byłyby dłuższe niż prosty odcinek między punktami. Wtedy płyniemy na wprost, zamiast wracać do rzeki.
+      if(best.score >= crow * 0.9) return Object.assign(mkSeg('water', [a, b]), {direct:true});
+      const path = waterPath(g, best.sa, best.sb);
+      // punkty zostają tam, gdzie je postawiłeś - linia dochodzi do osi rzeki
+      if(path) return mkSeg('water', dedupe([a, ...path, b]));
+    }
+    if(!compsA.length || !compsB.length || keys.size > 700) break;
+    // urwane końce sieci przy starcie i mecie = miejsca, gdzie rzeka wychodzi poza wczytane kafelki
+    const want = new Set([...compsA, ...compsB]), limit = crow * 1.7 + 15000, cand = new Map();
+    for(const [n, list] of g.adj){
+      if(list.length !== 1 || !want.has(g.comp.get(n))) continue;
+      const p = g.nodes.get(n), score = hav(a, p) + hav(p, b);
+      if(score > limit) continue;
+      const x = lng2x(p[1]), y = lat2y(p[0]);
+      for(let dx = -1; dx <= 1; dx++) for(let dy = -1; dy <= 1; dy++){
+        const k = (x + dx) + ',' + (y + dy);
+        if(!keys.has(k) && !tileLines.has(k) && (!cand.has(k) || cand.get(k) > score)) cand.set(k, score);
+      }
+    }
+    const add = [...cand].sort((u, v) => u[1] - v[1]).slice(0, 48).map(e => e[0]);
+    if(!add.length) break;
+    add.forEach(k => keys.add(k));
+    status('idę za rzeką...', true);
+    await ensureTiles(add, true);
   }
-  toast(near ? 'Nie znalazłem połączenia wodnego między punktami. Rysuję linię prostą - sprawdź, czy to ten sam ciek.' : 'Brak rzeki ani kanału w OSM blisko tego punktu. Rysuję linię na wprost (np. przez jezioro).');
+  toast(near ? 'Nie znalazłem połączenia wodnego między punktami. Rysuję linię prostą - sprawdź, czy to ten sam ciek, albo dodaj punkt pośredni.' : 'Brak rzeki ani kanału w OSM blisko tego punktu. Rysuję linię na wprost (np. przez jezioro).');
   return mkSeg('water', [a, b], true);
 }
 
