@@ -297,34 +297,35 @@ path.pf-hit{cursor:grab}
 .rt button{height:38px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px;font-weight:700;flex:none}
 .rt button.open{background:var(--grad);color:#03202f}
 #navBtn.on{background:var(--grad);color:#03202f}
-#navPanel{position:fixed;z-index:1000;left:8px;right:8px;bottom:calc(8px + var(--sab));border-radius:30px;padding:16px 18px 14px}
+#navPanel{position:fixed;z-index:1000;left:8px;right:8px;bottom:calc(8px + var(--sab));border-radius:24px;padding:10px 14px 8px}
 #navPanel[hidden]{display:none}
 body.navmode #sheet,body.navmode #hint,body.navmode #newRoute{display:none}
-.np-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:800;letter-spacing:1.1px;color:var(--ink3)}
-.np-top #npTarget{color:var(--aqua);letter-spacing:.2px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.np-big{display:flex;align-items:baseline;gap:6px;margin:4px 0 2px}
-.np-big .km{font:700 60px/.95 Sora,sans-serif;background:linear-gradient(120deg,#99f6e4,#22d3ee 55%,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
-.np-big .u{font-size:18px;font-weight:700;color:var(--ink2)}
-.np-big .t{margin-left:auto;font:600 26px Sora,sans-serif;color:var(--ink)}
-.np-sub{font-size:12.5px;color:var(--ink2);margin-bottom:10px}
+.np-top{display:flex;align-items:center;gap:10px;font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:var(--ink3)}
+.np-top #npTarget{flex:1;min-width:0;text-align:right;color:var(--aqua);letter-spacing:.2px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-big{display:flex;align-items:baseline;gap:5px;margin:2px 0 0}
+#npExit{flex:none;width:30px;height:30px;margin:-4px -6px -4px 0;border-radius:15px;display:grid;place-items:center;color:var(--ink2);background:rgba(255,255,255,.07)}
+#npExit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.np-big .km{font:700 40px/1 Sora,sans-serif;background:linear-gradient(120deg,#99f6e4,#22d3ee 55%,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.np-big .u{font-size:15px;font-weight:700;color:var(--ink2)}
+.np-big .t{margin-left:auto;font:600 20px Sora,sans-serif;color:var(--ink)}
+.np-sub{font-size:11.5px;color:var(--ink2);margin-bottom:6px}
 .np-sub .offr{color:#fda4af}
-.nx{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12);margin-bottom:8px}
-.nx .ic{width:40px;height:40px;border-radius:13px;background:var(--c);display:grid;place-items:center;flex:none}
-.nx .ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nx{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12);margin-bottom:5px}
+.nx .ic{width:30px;height:30px;border-radius:10px;background:var(--c);display:grid;place-items:center;flex:none}
+.nx .ic svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .nx .tx{flex:1;min-width:0}
-.nx b{display:flex;align-items:center;gap:6px;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.nx small{display:block;color:var(--ink2);font-size:12px}
-.nx .dd{font:700 22px Sora,sans-serif;flex:none}
-.nx.small{padding:7px 12px;opacity:.9}
-.nx.small .ic{width:30px;height:30px;border-radius:10px}
-.nx.small .ic svg{width:17px;height:17px}
-.nx.small b{font-size:14.5px}
-.nx.small .dd{font-size:17px}
+.nx b{display:flex;align-items:center;gap:5px;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nx small{display:block;color:var(--ink2);font-size:11px}
+.nx .dd{font:700 18px Sora,sans-serif;flex:none}
+.nx.small{padding:4px 10px;opacity:.9;margin-bottom:2px}
+.nx.small .ic{width:24px;height:24px;border-radius:8px}
+.nx.small .ic svg{width:14px;height:14px}
+.nx.small small{display:none}
+.nx.small b{font-size:13.5px}
+.nx.small .dd{font-size:15px}
 .nx.danger{box-shadow:inset 0 0 0 1.5px #f59e0b;background:rgba(245,158,11,.1)}
-.nx svg.warn{width:20px;height:20px;flex:none;stroke:none}
-.nx.small svg.warn{width:16px;height:16px}
-.np-acts{display:flex;gap:8px;margin-top:4px}
-.np-acts .act{flex:1;height:50px}
+.nx svg.warn{width:17px;height:17px;flex:none;stroke:none}
+.nx.small svg.warn{width:14px;height:14px}
 @media (min-width:900px){#navPanel{left:12px;right:auto;width:390px}}
 .rt button.ren{padding:0;width:38px;display:grid;place-items:center}
 .rt button.ren svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -343,11 +344,10 @@ body.navmode #sheet,body.navmode #hint,body.navmode #newRoute{display:none}
 }
 </style>
 <section id="navPanel" class="glass" aria-label="Nawigacja" hidden>
-  <div class="np-top"><span id="npLbl">DO METY DNIA</span><span id="npTarget"></span></div>
+  <div class="np-top"><span id="npLbl">DO METY DNIA</span><span id="npTarget"></span><button id="npExit" aria-label="Zakończ nawigację" title="Zakończ nawigację"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="np-big"><span class="km num" id="npKm">--</span><span class="u">km</span><span class="t num" id="npTime"></span></div>
   <div class="np-sub" id="npSub"></div>
   <div id="npNext"></div>
-  <div class="np-acts"><button class="act" id="npMeta">Meta dnia</button><button class="act" id="npExit">Zakończ nawigację</button></div>
 </section>
 <section id="sheet" class="glass closed" aria-label="Trasa">
   <button id="handle" aria-label="Rozwiń lub zwiń panel"></button>
@@ -2255,7 +2255,6 @@ function setNav(on){
 }
 $('#navBtn').onclick = () => setNav(!navMode);
 $('#npExit').onclick = () => setNav(false);
-$('#npMeta').onclick = () => toast('Dotknij trasy w miejscu, w którym chcesz dziś skończyć, i wybierz „Meta dnia tutaj”.', 5000);
 
 const WARN = '<svg class="warn" viewBox="0 0 24 24" aria-label="uwaga"><path d="M12 3 1.5 21h21z" fill="#f59e0b" stroke="#78350f" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 9.5v5.5M12 17.6v.4" stroke="#1c1203" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const kmOrM = m => m < 1000 ? Math.round(m / 10) * 10 + ' m' : fmtKm(m) + ' km';
