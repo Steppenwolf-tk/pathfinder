@@ -1870,7 +1870,7 @@ render();
 measurePeek();
 if(brokenSegs.length){
   enqueue(async () => { for(const i of brokenSegs) if(pts[i + 1]) segs[i] = await computeSeg(i); return 'clean'; });
-}else if(segs.length) scheduleElev();
+}else if(segs.length){ scheduleElev(); scheduleAuto(); }
 prefetch();
 // tryb aplikacji na telefonie: pliki apki trzymane w pamięci, żeby startowała bez zasięgu
 if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
