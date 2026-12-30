@@ -209,7 +209,9 @@ path.pf-hit{cursor:grab}
 #sheet{position:fixed;z-index:1000;left:8px;right:8px;bottom:calc(8px + var(--sab));border-radius:30px;max-height:74vh;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:hidden;
   background:radial-gradient(120% 55% at 0% 0%,rgba(45,212,191,.24),transparent 60%),radial-gradient(90% 50% at 100% 100%,rgba(59,130,246,.2),transparent 60%),var(--panel)}
 #sheet.closed{transform:translateY(calc(100% - var(--peek)))}
-#handle{display:block;width:100%;padding:10px 0 4px}
+#handle{display:block;width:100%;padding:12px 0 6px}
+#handle,#routeTitle,#head,#sheet .wave{touch-action:none}
+#sheet.dragging{transition:none}
 #handle::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--grad);opacity:.7;margin:0 auto}
 #routeTitle{flex:none;display:none;padding:2px 22px 0;font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--aqua);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #routeTitle.on{display:block}
@@ -286,6 +288,10 @@ path.pf-hit{cursor:grab}
 .rt small i{font-style:normal;color:var(--portage);font-weight:700}
 .rt button{height:38px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px;font-weight:700;flex:none}
 .rt button.open{background:var(--grad);color:#03202f}
+.rt button.ren{padding:0;width:38px;display:grid;place-items:center}
+.rt button.ren svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rt input{width:100%;height:38px;border-radius:12px;border:0;padding:0 12px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px var(--aqua);color:var(--ink);font:700 15px Manrope,sans-serif;outline:none}
+#routeTitle{cursor:pointer}
 .rt button.del{background:rgba(251,113,133,.14);color:#fecdd3;padding:0 10px}
 .rt button.warn{background:linear-gradient(120deg,#fb7185,#e11d48);color:#fff}
 @media (min-width:900px){
@@ -1601,7 +1607,36 @@ setMode(mode);
 
 const sheet = $('#sheet');
 function toggleSheet(){ if(isWide()) return; sheet.classList.toggle('closed'); }
-$('#handle').onclick = toggleSheet; $('#head').onclick = toggleSheet;
+// Panel przesuwa się palcem: łapiesz górną część (uchwyt, nazwę, dystans) i ciągniesz w górę albo w dół,
+// panel jedzie za palcem i po puszczeniu domyka się do otwartego lub zwiniętego. Samo dotknięcie uchwytu też przełącza.
+let sheetDragAt = 0;
+$('#handle').onclick = () => { if(Date.now() - sheetDragAt > 400) toggleSheet(); };
+[$('#handle'), $('#routeTitle'), $('#head'), $('#sheet .wave')].forEach(el => el && el.addEventListener('pointerdown', ev => {
+  if(isWide() || ev.button > 0) return;
+  const H = sheet.offsetHeight, peek = parseInt(getComputedStyle(document.body).getPropertyValue('--peek')) || 0, max = Math.max(0, H - peek);
+  const base = sheet.classList.contains('closed') ? max : 0, y0 = ev.clientY, t0 = performance.now();
+  let moved = false, pos = base, lastY = y0, lastT = t0, vel = 0;
+  el.setPointerCapture?.(ev.pointerId);
+  const move = e => {
+    if(e.pointerId !== ev.pointerId) return;
+    const dy = e.clientY - y0;
+    if(!moved && Math.abs(dy) < 6) return;
+    if(!moved){ moved = true; sheet.classList.add('dragging'); }
+    pos = Math.min(max, Math.max(0, base + dy));
+    sheet.style.transform = `translateY(${pos}px)`;
+    const now = performance.now(); vel = (e.clientY - lastY) / Math.max(1, now - lastT); lastY = e.clientY; lastT = now;
+  };
+  const up = e => {
+    if(e.pointerId !== ev.pointerId) return;
+    el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+    if(!moved) return;
+    sheetDragAt = Date.now();
+    sheet.classList.remove('dragging'); sheet.style.transform = '';
+    const close = vel > 0.4 ? true : vel < -0.4 ? false : pos > max / 2;
+    sheet.classList.toggle('closed', close);
+  };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}));
 function measurePeek(){
   const h = isWide() ? 0 : $('#handle').offsetHeight + $('#routeTitle').offsetHeight + $('#head').offsetHeight + $('.wave').offsetHeight + 2 + $('#modes').offsetHeight + ($('#navbox').classList.contains('on') ? $('#navbox').offsetHeight + 12 : 0);
   document.body.style.setProperty('--peek', h + 'px');
@@ -1689,10 +1724,41 @@ function renderRoutes(){
   const rt = $('#routeTitle'); rt.textContent = cur ? cur.name + (dirty ? ' (niezapisane zmiany)' : '') : ''; rt.classList.toggle('on', !!cur);
   const box = $('#routeList');
   if(!routesMeta.length){ box.innerHTML = '<p class="muted" style="margin:10px 4px 0">Nie masz jeszcze zapisanych tras. Narysuj trasę, nadaj jej nazwę i kliknij Zapisz.</p>'; return; }
-  box.innerHTML = routesMeta.map(r => `<div class="rt${r.id === currentId ? ' cur' : ''}"><div class="nm"><b>${esc(r.name)}</b><small>${fmtKm(r.dist)} km · ${r.n} pkt · ${fmtDate(r.updated)}${r.id === currentId && dirty ? ' · <i>niezapisane zmiany</i>' : ''}</small></div>${r.id === currentId ? '' : `<button class="open" data-id="${esc(r.id)}">Otwórz</button>`}<button class="del" data-id="${esc(r.id)}" aria-label="Usuń trasę">Usuń</button></div>`).join('');
+  box.innerHTML = routesMeta.map(r => `<div class="rt${r.id === currentId ? ' cur' : ''}"><div class="nm"><b>${esc(r.name)}</b><small>${fmtKm(r.dist)} km · ${r.n} pkt · ${fmtDate(r.updated)}${r.id === currentId && dirty ? ' · <i>niezapisane zmiany</i>' : ''}</small></div>${r.id === currentId ? '' : `<button class="open" data-id="${esc(r.id)}">Otwórz</button>`}<button class="ren" data-id="${esc(r.id)}" aria-label="Zmień nazwę trasy" title="Zmień nazwę"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button><button class="del" data-id="${esc(r.id)}" aria-label="Usuń trasę">Usuń</button></div>`).join('');
+  box.querySelectorAll('.ren').forEach(b => b.onclick = () => startRename(b.dataset.id));
   box.querySelectorAll('.open').forEach(b => b.onclick = () => openRoute(b.dataset.id, b));
   box.querySelectorAll('.del').forEach(b => b.onclick = () => deleteRoute(b.dataset.id, b));
 }
+
+// zmiana nazwy zapisanej trasy w miejscu, bez zapisywania jej jako nowej
+function startRename(id){
+  const m = routesMeta.find(r => r.id === id), btn = $(`#routeList .ren[data-id="${CSS.escape(id)}"]`);
+  if(!m || !btn) return;
+  const card = btn.closest('.rt');
+  card.innerHTML = `<div class="nm"><input type="text" maxlength="60" aria-label="Nowa nazwa trasy"></div><button class="open">OK</button>`;
+  const inp = card.querySelector('input'); inp.value = m.name;
+  let done = false;
+  const finish = ok => { if(done) return; done = true; if(ok) renameRoute(id, inp.value); else renderRoutes(); };
+  card.querySelector('.open').onmousedown = e => e.preventDefault();   // żeby kliknięcie OK nie anulowało przez utratę fokusu
+  card.querySelector('.open').onclick = () => finish(true);
+  inp.onkeydown = e => { if(e.key === 'Enter') finish(true); if(e.key === 'Escape') finish(false); };
+  inp.onblur = () => finish(true);
+  inp.focus(); inp.select();
+}
+async function renameRoute(id, val){
+  const m = routesMeta.find(r => r.id === id), name = val.trim().slice(0, 60);
+  if(!m || !name || name === m.name){ renderRoutes(); return; }
+  const r = await idb.get('route:' + id);
+  if(r){ r.name = name; await idb.put('route:' + id, r); }
+  const old = m.name;
+  m.name = name; m.updated = Date.now();
+  store.set('routesMeta', routesMeta);
+  if(id === currentId) $('#routeName').value = name;
+  renderRoutes();
+  toast(`Zmieniono nazwę: „${old}” → „${name}”.`);
+  drive.soon();
+}
+$('#routeTitle').onclick = () => { if(!currentId || Date.now() - sheetDragAt < 400) return; sheet.classList.remove('closed'); setTimeout(() => { $('#routesH').scrollIntoView({behavior:'smooth', block:'start'}); startRename(currentId); }, 320); };
 
 async function saveRoute(){
   if(!segs.length){ toast('Najpierw narysuj trasę (co najmniej dwa punkty).'); return; }
