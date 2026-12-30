@@ -82,6 +82,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   </div>
   <div id="status" class="glass">liczę...</div>
   <div class="spacer"></div>
+  <button id="navBtn" class="glass round" aria-label="Tryb nawigacji" title="Nawigacja (na spływ)"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5 19.5 21 12 16.8 4.5 21z"/></svg></button>
   <button id="searchBtn" class="glass round" aria-label="Szukaj miejsca" title="Szukaj miejsca"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button id="newRoute">Nowa trasa</button>
 </header>
@@ -220,19 +221,26 @@ path.pf-hit{cursor:grab}
 #head .u{font-size:16px;color:var(--ink2);margin-left:5px;font-weight:700}
 #head .col{display:flex;flex-direction:column;gap:4px}
 #head .t{font-size:24px;line-height:1;color:var(--ink)}
+#stages{display:none;gap:6px;overflow-x:auto;padding:6px 18px 2px;scrollbar-width:none;touch-action:pan-x}
+#stages.on{display:flex}
+#stages::-webkit-scrollbar{display:none}
+#stages button{flex:none;height:30px;padding:0 12px;border-radius:15px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(125,211,252,.14);font-size:12.5px;font-weight:800;color:var(--ink2)}
+#stages button.on{background:var(--grad);color:#03202f;box-shadow:none}
+#head .sub{font-size:12px;font-weight:700;color:var(--ink2);display:none}
+#head .sub.on{display:block}
 #head .lbl{font-size:10px;font-weight:800;color:var(--ink3);letter-spacing:1.2px}
 #elevChips{display:flex;gap:10px;margin-left:auto;font-size:14px;color:var(--ink2)}
 #elevChips span{display:flex;align-items:center;gap:3px}
 #elevChips svg{width:14px;height:14px;color:var(--aqua)}
 .wave{height:20px;margin:-4px 0 6px;opacity:.6;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='20'%20viewBox='0%200%20120%2020'%3E%3Cpath%20d='M0%209%20Q15%204%2030%209%20T60%209%20T90%209%20T120%209'%20fill='none'%20stroke='%235eead4'%20stroke-width='1.6'/%3E%3Cpath%20d='M0%2013%20Q15%208%2030%2013%20T60%2013%20T90%2013%20T120%2013'%20fill='none'%20stroke='%2322d3ee'%20stroke-opacity='.45'%20stroke-width='1.2'/%3E%3C/svg%3E") repeat-x 0 0/120px 20px;animation:wave 6s linear infinite;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
 @keyframes wave{to{background-position:-120px 0}}
-#modes{display:flex;gap:8px;padding:0 12px 14px}
-.mode{flex:1;height:64px;border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:13px;color:var(--ink2);transition:.2s}
+#modes{display:flex;gap:6px;padding:0 12px 12px}
+.mode{flex:1;height:42px;border-radius:15px;flex-direction:row !important;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:13px;color:var(--ink2);transition:.2s}
 .mode svg{color:var(--c)}
 .mode:hover{background:rgba(255,255,255,.08)}
 .mode.on{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 50%,transparent),color-mix(in srgb,var(--c) 12%,transparent));color:#fff;box-shadow:inset 0 0 0 1.5px var(--c),0 10px 22px color-mix(in srgb,var(--c) 30%,transparent)}
 .mode.on svg{color:#fff}
-#undo{width:56px;height:64px;flex:none;border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12);display:grid;place-items:center;color:var(--ink)}
+#undo{width:48px;height:42px;flex:none;border-radius:15px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12);display:grid;place-items:center;color:var(--ink)}
 #navbox{display:none;margin:0 12px 12px;padding:12px 16px;border-radius:20px;background:linear-gradient(120deg,rgba(45,212,191,.2),rgba(59,130,246,.2));gap:18px;flex-wrap:wrap}
 #navbox.on{display:flex}
 #navbox b{font:600 21px/1.05 Sora,sans-serif;display:block}
@@ -288,6 +296,36 @@ path.pf-hit{cursor:grab}
 .rt small i{font-style:normal;color:var(--portage);font-weight:700}
 .rt button{height:38px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px;font-weight:700;flex:none}
 .rt button.open{background:var(--grad);color:#03202f}
+#navBtn.on{background:var(--grad);color:#03202f}
+#navPanel{position:fixed;z-index:1000;left:8px;right:8px;bottom:calc(8px + var(--sab));border-radius:30px;padding:16px 18px 14px}
+#navPanel[hidden]{display:none}
+body.navmode #sheet,body.navmode #hint,body.navmode #newRoute{display:none}
+.np-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:800;letter-spacing:1.1px;color:var(--ink3)}
+.np-top #npTarget{color:var(--aqua);letter-spacing:.2px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-big{display:flex;align-items:baseline;gap:6px;margin:4px 0 2px}
+.np-big .km{font:700 60px/.95 Sora,sans-serif;background:linear-gradient(120deg,#99f6e4,#22d3ee 55%,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.np-big .u{font-size:18px;font-weight:700;color:var(--ink2)}
+.np-big .t{margin-left:auto;font:600 26px Sora,sans-serif;color:var(--ink)}
+.np-sub{font-size:12.5px;color:var(--ink2);margin-bottom:10px}
+.np-sub .offr{color:#fda4af}
+.nx{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12);margin-bottom:8px}
+.nx .ic{width:40px;height:40px;border-radius:13px;background:var(--c);display:grid;place-items:center;flex:none}
+.nx .ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nx .tx{flex:1;min-width:0}
+.nx b{display:flex;align-items:center;gap:6px;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nx small{display:block;color:var(--ink2);font-size:12px}
+.nx .dd{font:700 22px Sora,sans-serif;flex:none}
+.nx.small{padding:7px 12px;opacity:.9}
+.nx.small .ic{width:30px;height:30px;border-radius:10px}
+.nx.small .ic svg{width:17px;height:17px}
+.nx.small b{font-size:14.5px}
+.nx.small .dd{font-size:17px}
+.nx.danger{box-shadow:inset 0 0 0 1.5px #f59e0b;background:rgba(245,158,11,.1)}
+.nx svg.warn{width:20px;height:20px;flex:none;stroke:none}
+.nx.small svg.warn{width:16px;height:16px}
+.np-acts{display:flex;gap:8px;margin-top:4px}
+.np-acts .act{flex:1;height:50px}
+@media (min-width:900px){#navPanel{left:12px;right:auto;width:390px}}
 .rt button.ren{padding:0;width:38px;display:grid;place-items:center}
 .rt button.ren svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rt input{width:100%;height:38px;border-radius:12px;border:0;padding:0 12px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px var(--aqua);color:var(--ink);font:700 15px Manrope,sans-serif;outline:none}
@@ -300,13 +338,23 @@ path.pf-hit{cursor:grab}
   #sheet.closed{transform:none}
   #handle{display:none}
   #head{padding-top:18px;cursor:default}
+  #stages{padding-top:16px}
+  #stages.on + #head{padding-top:8px}
 }
 </style>
+<section id="navPanel" class="glass" aria-label="Nawigacja" hidden>
+  <div class="np-top"><span id="npLbl">DO METY DNIA</span><span id="npTarget"></span></div>
+  <div class="np-big"><span class="km num" id="npKm">--</span><span class="u">km</span><span class="t num" id="npTime"></span></div>
+  <div class="np-sub" id="npSub"></div>
+  <div id="npNext"></div>
+  <div class="np-acts"><button class="act" id="npMeta">Meta dnia</button><button class="act" id="npExit">Zakończ nawigację</button></div>
+</section>
 <section id="sheet" class="glass closed" aria-label="Trasa">
   <button id="handle" aria-label="Rozwiń lub zwiń panel"></button>
   <div id="routeTitle"></div>
+  <div id="stages"></div>
   <button id="head" type="button">
-    <span class="col"><span class="lbl" id="distLbl">DYSTANS</span><span><span class="km num" id="sumKm">0,0</span><span class="u">km</span></span></span>
+    <span class="col"><span class="lbl" id="distLbl">DYSTANS</span><span><span class="km num" id="sumKm">0,0</span><span class="u">km</span></span><span class="sub" id="sumAll"></span></span>
     <span class="col"><span class="lbl">CZAS</span><span class="t num" id="sumTime">0:00 h</span></span>
     <span id="elevChips"></span>
   </button>
@@ -1006,7 +1054,7 @@ function cumOf(c){ const cum = [0]; for(let k = 1; k < c.length; k++) cum.push(c
 
 let lineDragAt = 0;
 function lineDragStart(ev, i){
-  if(ev.button > 0 || pending || !pts[i + 1]) return;
+  if(ev.button > 0 || pending || !pts[i + 1] || navMode) return;
   const touch = ev.pointerType !== 'mouse', id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY;
   const rect = map.getContainer().getBoundingClientRect();
   const toLL = e => map.containerPointToLatLng([e.clientX - rect.left, e.clientY - rect.top]);
@@ -1110,7 +1158,7 @@ function render(){
     // przeciągnięcie linii (na telefonie: przytrzymanie i przeciągnięcie) wstawia punkt pośredni i przelicza odcinek
     if(!s.pending){
       const hl = L.polyline(s.coords, {pane:'route', color:'#000', opacity:0, weight:26, interactive:true, bubblingMouseEvents:false, className:'pf-hit'})
-        .on('click', e => { if(Date.now() - lineDragAt > 500) markMenu(null, e.latlng); }).addTo(routeLayer);
+        .on('click', e => { if(Date.now() - lineDragAt > 500) (navMode ? navRouteMenu(e.latlng) : markMenu(null, e.latlng)); }).addTo(routeLayer);
       hl.getElement()?.addEventListener('pointerdown', ev => lineDragStart(ev, si));
     }
   });
@@ -1119,7 +1167,7 @@ function render(){
   renderAuto();
   pts.forEach((p, k) => {
     const kind = k === 0 ? 'start' : (k === pts.length - 1 ? 'end' : 'mid');
-    const mk = L.marker([p.lat, p.lng], {draggable:true, icon:pinIcon(kind, p.mode), zIndexOffset: kind === 'mid' ? 0 : 500, autoPan:true}).addTo(routeLayer);
+    const mk = L.marker([p.lat, p.lng], {draggable:!navMode, icon:pinIcon(kind, p.mode), zIndexOffset: kind === 'mid' ? 0 : 500, autoPan:true}).addTo(routeLayer);
     let live = null, lastCalc = 0;
     mk.on('dragstart', () => { live = livePreview(); });
     mk.on('drag', ev => {
@@ -1130,7 +1178,7 @@ function render(){
       if(Date.now() - lastCalc > 350){ lastCalc = Date.now(); live?.calc(parts); }
     });
     mk.on('dragend', ev => { live?.end(); live = null; movePoint(k, ev.target.getLatLng()); });
-    mk.on('click', () => pointMenu(k, mk));
+    mk.on('click', () => { if(!navMode) pointMenu(k, mk); });
   });
   renderStats();
   renderMarkList();
@@ -1140,6 +1188,7 @@ function render(){
   h.style.opacity = pts.length > 1 ? 0 : 1;
   if(segs.length && !store.get('tipDrag', false) && !pending){ store.set('tipDrag', true); setTimeout(() => toast(matchMedia('(pointer: coarse)').matches ? 'Wskazówka: przytrzymaj linię trasy palcem i przeciągnij ją, żeby poprowadzić trasę inaczej.' : 'Wskazówka: złap linię trasy myszką i przeciągnij ją, żeby poprowadzić trasę inaczej.', 6000), 1500); }
   if(gpsLast) updateNav(gpsLast);
+  updateNavPanel();
 }
 
 /* ================= znaczniki (nocleg, woda, uwaga...) ================= */
@@ -1151,6 +1200,7 @@ const MK = {
   uwaga:     {pl:'Uwaga',             c:'#dc2626', sym:'Danger Area',    svg:'<path d="M12 4L2.5 20h19z"/><path d="M12 10v4M12 17.3v.2"/>'},
   widok:     {pl:'Widok',             c:'#0d9488', sym:'Scenic Area',    svg:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>'},
   wodowanie: {pl:'Wodowanie / parking', c:'#475569', sym:'Boat Ramp',    svg:'<path d="M3 15h18l-2.5 4h-13z"/><path d="M12 4v11M12 5l6 8h-6"/>'},
+  meta:      {pl:'Meta etapu',        c:'#0e7490', sym:'Flag, Red',      svg:'<path d="M5 21V4"/><path d="M5 4h14v9H5"/><path d="M9.7 4v9M14.3 4v9M5 8.5h14" stroke-width="1.6"/>'},
   inne:      {pl:'Inne',              c:'#0f2a3d', sym:'Flag, Blue',     svg:'<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'}
 };
 const mkSvg = t => `<svg viewBox="0 0 24 24">${(MK[t] || MK.inne).svg}</svg>`;
@@ -1202,10 +1252,18 @@ function autoName(t){
   return (MK[t] || MK.inne).pl.split(' /')[0] + ' ' + n;
 }
 
+// granice etapów: Twoje noclegi i mety etapów leżące na trasie
+function stageStops(){
+  if(!geo) return [];
+  const b = placed().filter(o => o.on && (o.m.type === 'meta' || o.m.type === 'nocleg') && o.p.d > 50 && o.p.d < geo.total - 50)
+    .map(o => ({d:o.p.d, name:o.m.name})).filter((x, i, a) => i === 0 || x.d - a[i - 1].d > 50);
+  return [{d:0, name:'Start'}, ...b, {d:geo.total, name:'Meta'}];
+}
+
 function renderMarks(){
   markLayer.clearLayers(); markRefs.clear();
   marks.forEach(m => {
-    const mk = L.marker([m.lat, m.lng], {icon:mkIcon(m.type), draggable:true, autoPan:true, zIndexOffset:800, bubblingMouseEvents:false}).addTo(markLayer);
+    const mk = L.marker([m.lat, m.lng], {icon:mkIcon(m.type), draggable:!navMode, autoPan:true, zIndexOffset:800, bubblingMouseEvents:false}).addTo(markLayer);
     mk.bindTooltip(esc(m.name || MK[m.type]?.pl), {direction:'top', className:'mktip'});
     mk.on('click', () => { mk.closeTooltip(); markMenu(m, mk.getLatLng()); });
     mk.on('dragend', ev => {
@@ -1262,13 +1320,11 @@ function renderMarkList(){
   const list = placed();
   let html = list.map(({m, p, on}) => `<div class="tl mkrow" data-id="${esc(m.id)}" style="--c:${(MK[m.type] || MK.inne).c}"><span class="dot pin2">${mkSvg(m.type)}</span><span style="flex:1;min-width:0"><b>${esc(m.name)}</b><small class="note">${esc((MK[m.type] || MK.inne).pl)}${m.note ? ' · ' + esc(m.note) : ''}</small></span><span class="r num">${on ? fmtKm(p.d) + ' km' : '<small>poza trasą</small>'}</span></div>`).join('');
   // etapy: start -> nocleg -> nocleg -> meta
-  const nights = list.filter(o => o.on && o.m.type === 'nocleg');
-  if(geo && nights.length){
-    const stops = [{d:0, name:'Start'}, ...nights.map(o => ({d:o.p.d, name:o.m.name})), {d:geo.total, name:'Meta'}];
+  const stops = stageStops();
+  if(stops.length > 2){
     const rows = [];
     for(let i = 1; i < stops.length; i++){
       const len = stops[i].d - stops[i-1].d;
-      if(i === stops.length - 1 && len < 50) continue;   // nocleg na samej mecie
       rows.push(`<div class="stage"><b>Dzień ${i}</b><span>${esc(stops[i-1].name)} → ${esc(stops[i].name)}</span><span class="r num">${fmtKm(len)} km<small>${fmtH(hoursBetween(stops[i-1].d, stops[i].d))}</small></span></div>`);
     }
     html += `<div class="card stages">${rows.join('')}</div>`;
@@ -1504,10 +1560,30 @@ function totals(){
   return {t, total:t.water + t.land + t.portage, hours};
 }
 
+let stageSel = store.get('stageSel', 0);
+const stageHl = L.layerGroup().addTo(map);
+map.createPane('stageHl'); map.getPane('stageHl').style.zIndex = 445;
 function renderStats(){
   const {total, hours} = totals();
-  $('#sumKm').textContent = fmtKm(total);
-  $('#sumTime').textContent = fmtH(hours);
+  const stops = stageStops(), n = stops.length - 1, box = $('#stages');
+  if(stageSel > n || n < 2) stageSel = 0;
+  box.classList.toggle('on', n >= 2);
+  box.innerHTML = n >= 2 ? `<button data-s="0" class="${stageSel === 0 ? 'on' : ''}">Całość</button>` + stops.slice(1).map((x, i) => `<button data-s="${i + 1}" class="${stageSel === i + 1 ? 'on' : ''}">Dzień ${i + 1}</button>`).join('') : '';
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { stageSel = +b.dataset.s; store.set('stageSel', stageSel); renderStats(); measurePeek(); if(stageSel && geo){ const c = subLine(stops[stageSel - 1].d, stops[stageSel].d); if(c.length > 1) map.fitBounds(L.latLngBounds(c), fitPad()); } });
+  stageHl.clearLayers();
+  if(stageSel){
+    const d0 = stops[stageSel - 1].d, d1 = stops[stageSel].d;
+    $('#distLbl').textContent = `DZIEŃ ${stageSel}: ${stops[stageSel - 1].name} → ${stops[stageSel].name}`.toUpperCase();
+    $('#sumKm').textContent = fmtKm(d1 - d0);
+    $('#sumTime').textContent = fmtH(hoursBetween(d0, d1));
+    $('#sumAll').textContent = `cała trasa ${fmtKm(total)} km · ${fmtH(hours)}`; $('#sumAll').classList.add('on');
+    if(!navMode) L.polyline(subLine(d0, d1), {pane:'stageHl', color:'#fbbf24', weight:28, opacity:.4, interactive:false, lineCap:'round', lineJoin:'round'}).addTo(stageHl);
+  }else{
+    $('#distLbl').textContent = 'DYSTANS';
+    $('#sumKm').textContent = fmtKm(total);
+    $('#sumTime').textContent = fmtH(hours);
+    $('#sumAll').classList.remove('on');
+  }
   $('#segList').innerHTML = segs.length ? segs.map((s, i) => s ? `<div class="tl" style="--c:${COL[s.mode]}"><span class="dot">${ICON[s.mode]}</span><span><b>${i+1}. ${MODE_PL[s.mode]}</b><small>${s.pending ? 'liczę...' : s.approx ? '<em>linia prosta</em>' : s.direct ? (s.mode === 'portage' ? 'na przełaj' : 'na wprost po wodzie') : s.mode === 'water' ? 'po rzece' : 'po ścieżkach'}</small></span><span class="r num">${fmtKm(s.dist)} km<small>${fmtH(s.dist/1000/speeds[s.mode])}</small></span></div>` : '').join('')
     : '<p class="muted" style="margin:0 4px">Brak odcinków. Postaw start i kolejne punkty na mapie.</p>';
 }
@@ -1638,7 +1714,7 @@ $('#handle').onclick = () => { if(Date.now() - sheetDragAt > 400) toggleSheet();
   el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 }));
 function measurePeek(){
-  const h = isWide() ? 0 : $('#handle').offsetHeight + $('#routeTitle').offsetHeight + $('#head').offsetHeight + $('.wave').offsetHeight + 2 + $('#modes').offsetHeight + ($('#navbox').classList.contains('on') ? $('#navbox').offsetHeight + 12 : 0);
+  const h = isWide() ? 0 : $('#handle').offsetHeight + $('#routeTitle').offsetHeight + $('#stages').offsetHeight + $('#head').offsetHeight + $('.wave').offsetHeight + 2 + $('#modes').offsetHeight + ($('#navbox').classList.contains('on') ? $('#navbox').offsetHeight + 12 : 0);
   document.body.style.setProperty('--peek', h + 'px');
   document.querySelectorAll('.leaflet-bottom').forEach(el => el.style.bottom = isWide() ? '0' : (h + 14) + 'px');
 }
@@ -1662,6 +1738,7 @@ $('#newRoute').onclick = () => {
   const b = $('#newRoute');
   if(pts.length && !b.classList.contains('confirm')){
     b.classList.add('confirm'); b.textContent = 'Na pewno?';
+    if(dirty) toast('Niezapisane zmiany bieżącej trasy przepadną. Kliknij jeszcze raz, żeby zacząć nową trasę.', 4000);
     clearTimeout(confirmT); confirmT = setTimeout(() => { b.classList.remove('confirm'); b.textContent = 'Nowa trasa'; }, 3000);
     return;
   }
@@ -1677,7 +1754,7 @@ $('#newRoute').onclick = () => {
 // dotknięcie mapy przy otwartym menu tylko je zamyka, nie stawia punktu
 let popupJustClosed = false;
 map.on('popupclose', () => { popupJustClosed = true; setTimeout(() => popupJustClosed = false, 0); });
-map.on('click', e => { $('#searchBox').classList.remove('open'); if(popupJustClosed) return; addPoint(e.latlng); });
+map.on('click', e => { $('#searchBox').classList.remove('open'); if(popupJustClosed || navMode) return; addPoint(e.latlng); });
 
 // po zatrzymaniu mapy w trybie Woda rzeki z widocznego obszaru wczytują się w tle
 let preT;
@@ -1782,7 +1859,7 @@ async function saveRoute(){
 $('#saveRouteBtn').onclick = () => { drive.gesture(); saveRoute(); };
 
 async function openRoute(id, btn){
-  if(pts.length && dirty && !armButton(btn, 'Zastąpić?')){ toast('Bieżąca trasa ma niezapisane zmiany. Kliknij jeszcze raz, żeby ją zastąpić, albo najpierw ją zapisz.'); return; }
+  if(pts.length && dirty && !armButton(btn, 'Zmienić?')){ toast('Niezapisane zmiany bieżącej trasy przepadną. Kliknij jeszcze raz, żeby otworzyć inną trasę, albo najpierw zapisz bieżącą.', 4500); return; }
   const r = await idb.get('route:' + id);
   if(!r || !Array.isArray(r.pts) || !Array.isArray(r.segs)){ toast('Nie znaleziono danych tej trasy w przeglądarce.'); return; }
   enqueue(async () => {
@@ -2128,6 +2205,7 @@ function onPos(p){
   gpsLast = ll;
   if(first || follow) map.setView(ll, first ? Math.max(map.getZoom(), 15) : map.getZoom(), {animate:!first});
   updateNav(ll);
+  updateNavPanel();
 }
 function updateNav(ll){
   const nb = $('#navbox');
@@ -2152,6 +2230,76 @@ function updateNav(ll){
   for(let i = best.si + 1; i < segs.length; i++) hrs += segs[i].dist/1000/speeds[segs[i].mode];
   nb.innerHTML = `<span><b>${fmtKm(best.done)} km</b><div>PRZEBYTE</div></span><span><b>${fmtKm(total - best.done)} km</b><div>DO METY</div></span><span><b>${fmtH(hrs)}</b><div>POZOSTAŁO</div></span><span><b>${best.d < 1000 ? Math.round(best.d) + ' m' : fmtKm(best.d) + ' km'}</b><div>OD TRASY</div></span>`;
   nb.classList.add('on'); measurePeek();
+}
+
+
+/* ================= tryb nawigacji ================= */
+// Uproszczony ekran na spływ / wędrówkę: ile do mety dnia, dwa najbliższe punkty przed Tobą. Mapy nie da się tu
+// przypadkiem edytować - dotknięcie trasy pozwala tylko ustawić metę dnia albo dodać znacznik.
+let navMode = false, navStartedGps = false;
+function subLine(d0, d1){
+  if(!geo) return [];
+  const out = [];
+  for(let k = 0; k < geo.all.length; k++){ if(geo.cum[k] >= d0 && geo.cum[k] <= d1) out.push(geo.all[k]); }
+  return out;
+}
+function setNav(on){
+  navMode = on;
+  document.body.classList.toggle('navmode', on);
+  $('#navBtn').classList.toggle('on', on);
+  $('#navPanel').hidden = !on;
+  map.closePopup();
+  if(on){ if(gpsWatch === null){ $('#gpsBtn').click(); navStartedGps = true; } else follow = true; }
+  else { if(navStartedGps && gpsWatch !== null) stopGps(); navStartedGps = false; }
+  render();
+}
+$('#navBtn').onclick = () => setNav(!navMode);
+$('#npExit').onclick = () => setNav(false);
+$('#npMeta').onclick = () => toast('Dotknij trasy w miejscu, w którym chcesz dziś skończyć, i wybierz „Meta dnia tutaj”.', 5000);
+
+const WARN = '<svg class="warn" viewBox="0 0 24 24" aria-label="uwaga"><path d="M12 3 1.5 21h21z" fill="#f59e0b" stroke="#78350f" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 9.5v5.5M12 17.6v.4" stroke="#1c1203" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const kmOrM = m => m < 1000 ? Math.round(m / 10) * 10 + ' m' : fmtKm(m) + ' km';
+function updateNavPanel(){
+  if(!navMode) return;
+  const big = $('#npKm'), sub = $('#npSub'), nx = $('#npNext');
+  if(!geo){ big.textContent = '--'; $('#npTime').textContent = ''; $('#npLbl').textContent = 'NAWIGACJA'; $('#npTarget').textContent = ''; sub.textContent = 'Najpierw narysuj albo otwórz trasę.'; nx.innerHTML = ''; return; }
+  let cur = 0, off = 0, fix = !!gpsLast;
+  if(fix){ const p = project({lat:gpsLast[0], lng:gpsLast[1]}); cur = p.d; off = p.off; }
+  const stops = stageStops(), target = stops.slice(1).find(x => x.d > cur + 30) || stops[stops.length - 1];
+  const last = target === stops[stops.length - 1];
+  $('#npLbl').textContent = last ? 'DO KOŃCA TRASY' : 'DO METY DNIA';
+  $('#npTarget').textContent = last ? '' : target.name;
+  big.textContent = fmtKm(Math.max(0, target.d - cur));
+  $('#npTime').textContent = fmtH(hoursBetween(cur, target.d));
+  sub.innerHTML = fix
+    ? `przebyte ${fmtKm(cur)} km · do końca trasy ${fmtKm(Math.max(0, geo.total - cur))} km${off > 150 ? ` · <b class="offr">poza trasą ${kmOrM(off)}</b>` : ''}`
+    : 'Czekam na sygnał GPS... liczę od startu trasy.';
+  const own = placed().filter(o => o.on && o.m.type !== 'meta' && o.p.d > cur + 20)
+    .map(o => ({d:o.p.d, lat:o.m.lat, lng:o.m.lng, name:o.m.name, sub:(MK[o.m.type] || MK.inne).pl, svg:mkSvg(o.m.type), c:(MK[o.m.type] || MK.inne).c, danger:o.m.type === 'uwaga'}));
+  const auto = autoVisible().filter(o => o.p.d > cur + 20)
+    .map(o => ({d:o.p.d, lat:o.it.lat, lng:o.it.lng, name:autoTitle(o.it), sub:AK[o.it.kind].pl, svg:`<svg viewBox="0 0 24 24">${AK[o.it.kind].svg}</svg>`, c:AK[o.it.kind].c, danger:o.isObst}));
+  const list = [...own, ...auto].sort((u, v) => u.d - v.d).slice(0, 2);
+  nx.innerHTML = list.length ? list.map((x, i) => `<button class="nx${i ? ' small' : ''}${x.danger ? ' danger' : ''}" data-i="${i}"><span class="ic" style="--c:${x.c}">${x.svg}</span><span class="tx"><b>${x.danger ? WARN : ''}${esc(x.name)}</b><small>${esc(x.sub)}</small></span><span class="dd num">${kmOrM(x.d - cur)}</span></button>`).join('')
+    : '<p class="muted" style="margin:4px 2px">Przed Tobą nie ma już zaznaczonych punktów.</p>';
+  nx.querySelectorAll('.nx').forEach(b => b.onclick = () => { const x = list[+b.dataset.i]; follow = false; map.setView([x.lat, x.lng], Math.max(map.getZoom(), 15)); });
+}
+function navRouteMenu(ll){
+  const p = project(ll); if(!p) return;
+  const el = document.createElement('div'); el.className = 'pmenu';
+  el.innerHTML = `<b>To miejsce na trasie</b><div class="muted">${fmtKm(p.d)} km od startu</div><div class="row"><button class="pri meta">Meta dnia tutaj</button><button class="mk2">Dodaj znacznik</button></div>`;
+  el.querySelector('.meta').onclick = () => {
+    map.closePopup();
+    const cur = gpsLast ? project({lat:gpsLast[0], lng:gpsLast[1]}).d : -1;
+    enqueue(async () => {
+      // jeśli przed Tobą jest już meta etapu (np. ustawiona rano), przesuwamy ją zamiast dodawać kolejną
+      const ahead = placed().filter(o => o.on && o.m.type === 'meta' && o.p.d > cur + 30).sort((u, v) => u.p.d - v.p.d)[0];
+      if(ahead){ ahead.m.lat = p.lat; ahead.m.lng = p.lng; toast(`Przesunąłem metę dnia „${ahead.m.name}” w to miejsce.`, 3000); }
+      else { const name = autoName('meta'); marks.push({id:'m' + Date.now().toString(36), lat:p.lat, lng:p.lng, type:'meta', name, note:''}); toast(`Ustawiono metę dnia: ${fmtKm(p.d)} km od startu.`, 3000); }
+    });
+  };
+  el.querySelector('.mk2').onclick = () => { map.closePopup(); markMenu(null, ll); };
+  L.DomEvent.disableClickPropagation(el);
+  L.popup({offset:[0, -6]}).setLatLng([p.lat, p.lng]).setContent(el).openOn(map);
 }
 
 /* ================= start ================= */
