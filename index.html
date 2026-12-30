@@ -367,7 +367,7 @@ const OVERPASS = [
 const TZ = 12;              // poziom kafelków wektorowych, z których bierzemy osie rzek i kanałów (ok. 10 x 10 km)
 const OSRM_FOOT = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/';
 const MAX_SNAP = 1500;      // m - max odległość kliknięcia od rzeki
-const MAX_WATER = 100000;   // m - max długość odcinka wodnego w linii prostej
+const MAX_WATER = 400000;   // m - max długość odcinka wodnego w linii prostej
 
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('pf_' + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
@@ -755,6 +755,18 @@ function waterPath(g, sa, sb){
   return path.reverse().map(n => n === 'A' ? pa : n === 'B' ? pb : g.nodes.get(n));
 }
 
+// odległości po sieci wody od miejsca startu do wszystkich węzłów
+function distFrom(g, sa){
+  const dist = new Map(), done = new Set(), h = new Heap();
+  for(const n of [sa.a, sa.b]){ const d = hav(sa.pt, g.nodes.get(n)); if(d < (dist.get(n) ?? Infinity)){ dist.set(n, d); h.push(d, n); } }
+  while(h.size){
+    const [d, u] = h.pop();
+    if(done.has(u)) continue; done.add(u);
+    for(const [v, w] of g.adj.get(u) || []){ const nd = d + w; if(nd < (dist.get(v) ?? Infinity)){ dist.set(v, nd); h.push(nd, v); } }
+  }
+  return dist;
+}
+
 function bboxOf(a, b, f, minPad = 0.03){
   const s = Math.min(a[0], b[0]), n = Math.max(a[0], b[0]), w = Math.min(a[1], b[1]), e = Math.max(a[1], b[1]);
   const py = Math.max(minPad, (n - s) * f), px = Math.max(minPad * 1.5, (e - w) * f);
@@ -770,23 +782,24 @@ async function computeSeg(i){
   return m === 'water' ? waterSeg(a, b) : landSeg(m, a, b);
 }
 
-async function waterSeg(a, b){
+async function waterSeg(a, b, quiet = false){
   const crow = hav(a, b);
-  if(crow > MAX_WATER){ toast('Odcinek wodny dłuższy niż 100 km w linii prostej. Dodaj punkt pośredni.'); return mkSeg('water', [a, b], true); }
-  // Zaczynamy od wąskiego pasa kafelków wzdłuż linii prostej. Jeśli rzeka z niego wychodzi (meandry, doliny),
-  // idziemy za nią: dociągamy kafelki tam, gdzie urywa się sieć wody połączona ze startem albo metą.
+  if(crow > MAX_WATER){ if(!quiet) toast('Odcinek wodny dłuższy niż 400 km w linii prostej. Dodaj punkt pośredni.'); return mkSeg('water', [a, b], true); }
+  // Zaczynamy od wąskiego pasa kafelków wzdłuż linii prostej. Jeśli rzeka z niego wychodzi (meandry, długie łuki doliny),
+  // idziemy za nią: od strony startu dociągamy kafelki tam, gdzie sieć wody urywa się najbliżej mety, a od strony mety
+  // tam, gdzie urywa się najbliżej startu. Dzięki temu nie ściągamy całej okolicy, tylko dolinę rzeki.
   const keys = new Set(corridorTiles(a, b));
-  await ensureTiles([...keys]);
-  let near = false;
-  for(let round = 0; round < 16; round++){
+  await ensureTiles([...keys], quiet);
+  let near = false, refine = 0;
+  for(let round = 0; round < 55; round++){
     const g = getGraph();
     if(!g.edges.length) break;
-    const ca = snapAll(g, a), cb = snapAll(g, b), compsA = [], compsB = [];
+    const ca = snapAll(g, a), cb = snapAll(g, b), compsA = new Set(), compsB = new Set();
     let best = null;
-    for(const [c, sa] of ca) if(sa.d <= MAX_SNAP) compsA.push(c);
+    for(const [c, sa] of ca) if(sa.d <= MAX_SNAP) compsA.add(c);
     for(const [c, sb] of cb){
       if(sb.d > MAX_SNAP) continue;
-      near = true; compsB.push(c);
+      near = true; compsB.add(c);
       const sa = ca.get(c);
       if(!sa || sa.d > MAX_SNAP) continue;   // oba punkty muszą leżeć przy tej samej sieci wody
       const score = sa.d + sb.d;
@@ -797,42 +810,94 @@ async function waterSeg(a, b){
       // byłyby dłuższe niż prosty odcinek między punktami. Wtedy płyniemy na wprost, zamiast wracać do rzeki.
       if(best.score >= crow * 0.9) return Object.assign(mkSeg('water', [a, b]), {direct:true});
       const path = waterPath(g, best.sa, best.sb);
-      // punkty zostają tam, gdzie je postawiłeś - linia dochodzi do osi rzeki
-      if(path) return mkSeg('water', dedupe([a, ...path, b]));
-    }
-    if(!compsA.length || !compsB.length || keys.size > 700) break;
-    // urwane końce sieci przy starcie i mecie = miejsca, gdzie rzeka wychodzi poza wczytane kafelki
-    const want = new Set([...compsA, ...compsB]), limit = crow * 1.7 + 15000, cand = new Map();
-    for(const [n, list] of g.adj){
-      if(list.length !== 1 || !want.has(g.comp.get(n))) continue;
-      const p = g.nodes.get(n), score = hav(a, p) + hav(p, b);
-      if(score > limit) continue;
-      const x = lng2x(p[1]), y = lat2y(p[0]);
-      for(let dx = -1; dx <= 1; dx++) for(let dy = -1; dy <= 1; dy++){
-        const k = (x + dx) + ',' + (y + dy);
-        if(!keys.has(k) && !tileLines.has(k) && (!cand.has(k) || cand.get(k) > score)) cand.set(k, score);
+      if(path){
+        // Znaleziona droga może być objazdem, bo krótsza rzeka leży we fragmencie mapy, którego jeszcze nie ma
+        // (np. zamiast Odrą trasa idzie w górę dopływu i wraca kanałem). Szukamy pętli: dwóch miejsc trasy blisko siebie
+        // w linii prostej, a daleko po wodzie. Między nimi dociągamy kafelki i liczymy jeszcze raz.
+        if(refine < 8 && keys.size < 1000){
+          const smp = [path[0]], sc = [0]; let acc = 0;
+          for(let k = 1; k < path.length; k++){ acc += hav(path[k-1], path[k]); if(acc - sc[sc.length - 1] >= 500 || k === path.length - 1){ smp.push(path[k]); sc.push(acc); } }
+          const add = new Set();
+          for(let x = 0; x < smp.length && add.size < 40; x++){
+            for(let y = x + 6; y < smp.length; y++){
+              const along = sc[y] - sc[x];
+              if(along > 80000) break;
+              if(hav(smp[x], smp[y]) * 3.2 < along){
+                for(const k of corridorTiles(smp[x], smp[y])) if(!keys.has(k) && !tileLines.has(k)) add.add(k);
+                break;
+              }
+            }
+          }
+          // Urwane końce sieci, przez które droga mogłaby wyjść krótsza: odległość po wodzie do końca + 1,4 x linia prosta
+          // do mety (rzeki rzadko są prostsze) mniejsza niż znaleziona trasa. Sprawdzamy kilka najbardziej obiecujących.
+          if(add.size < 40){
+            const len = sc[sc.length - 1], dA = distFrom(g, best.sa), cand = [];
+            for(const [n, list] of g.adj){
+              if(list.length !== 1) continue;
+              const d = dA.get(n); if(d === undefined) continue;
+              const q = g.nodes.get(n), gain = len - (d + 1.4 * hav(q, b));
+              if(gain > Math.max(1500, len * 0.03)) cand.push([q, gain]);
+            }
+            cand.sort((u, v) => v[1] - u[1]);
+            let used = 0;
+            for(const [q] of cand){
+              const x = lng2x(q[1]), y = lat2y(q[0]); let fresh = 0;
+              for(let dx = -1; dx <= 1; dx++) for(let dy = -1; dy <= 1; dy++){ const k = (x + dx) + ',' + (y + dy); if(!keys.has(k) && !tileLines.has(k) && !add.has(k)){ add.add(k); fresh++; } }
+              if(fresh && ++used >= 4) break;
+            }
+          }
+          if(add.size){
+            refine++; add.forEach(k => keys.add(k));
+            if(!quiet) status('sprawdzam, czy nie ma krótszej drogi...', true);
+            await ensureTiles([...add], true);
+            continue;
+          }
+        }
+        // punkty zostają tam, gdzie je postawiłeś - linia dochodzi do osi rzeki
+        return mkSeg('water', dedupe([a, ...path, b]));
       }
     }
-    const add = [...cand].sort((u, v) => u[1] - v[1]).slice(0, 48).map(e => e[0]);
-    if(!add.length) break;
+    if(!compsA.size || !compsB.size || keys.size > 900) break;
+    const limit = crow * 1.8 + 20000, endsA = [], endsB = [];
+    for(const [n, list] of g.adj){
+      if(list.length !== 1) continue;
+      const c = g.comp.get(n), p = g.nodes.get(n);
+      if(hav(a, p) + hav(p, b) > limit) continue;
+      if(compsA.has(c)) endsA.push([p, hav(p, b)]);
+      if(compsB.has(c)) endsB.push([p, hav(p, a)]);
+    }
+    const add = new Set();
+    for(const list of [endsA, endsB]){
+      list.sort((u, v) => u[1] - v[1]);
+      let used = 0;
+      for(const [p] of list){
+        const x = lng2x(p[1]), y = lat2y(p[0]); let fresh = 0;
+        for(let dx = -1; dx <= 1; dx++) for(let dy = -1; dy <= 1; dy++){
+          const k = (x + dx) + ',' + (y + dy);
+          if(!keys.has(k) && !tileLines.has(k) && !add.has(k)){ add.add(k); fresh++; }
+        }
+        if(fresh && ++used >= 6) break;
+      }
+    }
+    if(!add.size) break;
     add.forEach(k => keys.add(k));
-    status('idę za rzeką...', true);
-    await ensureTiles(add, true);
+    if(!quiet) status(`idę za rzeką... ${Math.round(Math.min(endsA[0]?.[1] ?? crow, crow) / 1000)} km`, true);
+    await ensureTiles([...add], true);
   }
-  toast(near ? 'Nie znalazłem połączenia wodnego między punktami. Rysuję linię prostą - sprawdź, czy to ten sam ciek, albo dodaj punkt pośredni.' : 'Brak rzeki ani kanału w OSM blisko tego punktu. Rysuję linię na wprost (np. przez jezioro).');
+  if(!quiet) toast(near ? 'Nie znalazłem połączenia wodnego między punktami. Rysuję linię prostą - sprawdź, czy to ten sam ciek, albo dodaj punkt pośredni.' : 'Brak rzeki ani kanału w OSM blisko tego punktu. Rysuję linię na wprost (np. przez jezioro).');
   return mkSeg('water', [a, b], true);
 }
 
-async function landSeg(m, a, b){
+async function landSeg(m, a, b, quiet = false){
   const crow = hav(a, b);
   // Przenoska zwykle idzie na przełaj (krzaki, brzeg, łąka), a nie wyznaczonymi ścieżkami,
   // więc rysujemy ją prosto od punktu do punktu. Kształt nadajesz punktami pośrednimi.
   if(m === 'portage'){
-    if(crow > 500) toast(`Długa przenoska: ${Math.round(crow)} m. Jeśli trzeba obejść przeszkodę, dodaj punkty pośrednie.`);
+    if(crow > 500 && !quiet) toast(`Długa przenoska: ${Math.round(crow)} m. Jeśli trzeba obejść przeszkodę, dodaj punkty pośrednie.`);
     return Object.assign(mkSeg(m, [a, b]), {direct:true});
   }
   try{
-    status('liczę ścieżkę...', true);
+    if(!quiet) status('liczę ścieżkę...', true);
     const r = await fetch(`${OSRM_FOOT}${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`);
     if(!r.ok) throw new Error('OSRM HTTP ' + r.status);
     const j = await r.json();
@@ -840,7 +905,7 @@ async function landSeg(m, a, b){
     const c = j.routes[0].geometry.coordinates.map(([x, y]) => [y, x]);
     return mkSeg(m, dedupe([a, ...c, b]));
   }catch(e){
-    toast('Ląd: nie udało się wyznaczyć ścieżki (' + e.message + '). Rysuję linię prostą.');
+    if(!quiet) toast('Ląd: nie udało się wyznaczyć ścieżki (' + e.message + '). Rysuję linię prostą.');
     return mkSeg(m, [a, b], true);
   }
 }
@@ -884,22 +949,58 @@ function insertPoint(i, ll){
   });
 }
 
+
+// Podgląd w trakcie przeciągania (jak w Google Maps): od razu odkształca się tylko kawałek trasy przy palcu/kursorze,
+// a co chwilę liczymy prawdziwą trasę przez nowe miejsce i pokazujemy ją zamiast przybliżenia.
+function livePreview(){
+  const layer = L.layerGroup().addTo(map);
+  let solid = L.layerGroup().addTo(layer), band = L.layerGroup().addTo(layer);
+  let busy = false, next = null, done = false;
+  const run = async parts => {
+    busy = true;
+    try{
+      const res = await Promise.all(parts.map(q => q.m === 'water' ? waterSeg(q.a, q.b, true) : landSeg(q.m, q.a, q.b, true)));
+      if(!done){
+        solid.clearLayers(); band.clearLayers();
+        res.forEach((r, k) => {
+          L.polyline(r.coords, {color:'#fff', weight:8, opacity:.9, interactive:false}).addTo(solid);
+          L.polyline(r.coords, {color:COL[parts[k].m], weight:5, opacity:1, interactive:false, dashArray:r.approx ? '10 9' : null}).addTo(solid);
+        });
+      }
+    }catch(e){}
+    busy = false;
+    if(next && !done){ const n = next; next = null; run(n); }
+  };
+  return {
+    band(lines){ band.clearLayers(); lines.forEach(([c, m]) => L.polyline(c, {color:COL[m], weight:4, opacity:.95, dashArray:'7 7', interactive:false}).addTo(band)); },
+    calc(parts){ if(busy) next = parts; else run(parts); },
+    end(){ done = true; map.removeLayer(layer); }
+  };
+}
+// kawałek trasy odkształcany na żywo: zostawiamy odcinek daleko od miejsca chwytu, a przy nim prowadzimy linię do kursora
+const pxMeters = (px, lat) => px * 40075016.7 * Math.cos(lat * Math.PI / 180) / (256 * 2 ** map.getZoom());
+function cumOf(c){ const cum = [0]; for(let k = 1; k < c.length; k++) cum.push(cum[k-1] + hav(c[k-1], c[k])); return cum; }
+
 let lineDragAt = 0;
 function lineDragStart(ev, i){
   if(ev.button > 0 || pending || !pts[i + 1]) return;
   const touch = ev.pointerType !== 'mouse', id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY;
   const rect = map.getContainer().getBoundingClientRect();
   const toLL = e => map.containerPointToLatLng([e.clientX - rect.left, e.clientY - rect.top]);
-  let active = !touch, moved = false, ghost = null, line = null, timer = null;
+  let active = !touch, moved = false, ghost = null, live = null, timer = null, lastCalc = 0;
+  const sc = segs[i].coords, cum = cumOf(sc), m = segs[i].mode, A = [pts[i].lat, pts[i].lng], B = [pts[i + 1].lat, pts[i + 1].lng];
+  const g0 = toLL(ev); let gk = 0, gd = Infinity;
+  sc.forEach((p, k) => { const d = hav(p, [g0.lat, g0.lng]); if(d < gd){ gd = d; gk = k; } });
+  const at = cum[gk];
   // blokada przesuwania mapy, dopóki ciągniemy trasę (Leaflet przesuwa mapę na mousemove / touchmove)
   const block = e => { if(active){ e.stopPropagation(); if(e.cancelable) e.preventDefault(); } };
   const show = ll => {
-    if(!ghost){
-      ghost = L.marker(ll, {icon:pinIcon('mid', segs[i].mode), interactive:false, zIndexOffset:900}).addTo(map);
-      line = L.polyline([], {color:COL[segs[i].mode], weight:3, dashArray:'6 7', interactive:false}).addTo(map);
-    }
+    if(!ghost){ ghost = L.marker(ll, {icon:pinIcon('mid', m), interactive:false, zIndexOffset:900}).addTo(map); live = livePreview(); }
     ghost.setLatLng(ll);
-    line.setLatLngs([[pts[i].lat, pts[i].lng], ll, [pts[i + 1].lat, pts[i + 1].lng]]);
+    const W = pxMeters(70, ll.lat), G = [ll.lat, ll.lng];
+    const before = sc.filter((p, k) => cum[k] <= at - W), after = sc.filter((p, k) => cum[k] >= at + W);
+    live.band([[[...(before.length ? before : [A]), G], m], [[G, ...(after.length ? after : [B])], m]]);
+    if(Date.now() - lastCalc > 350){ lastCalc = Date.now(); live.calc([{m, a:A, b:G}, {m, a:G, b:B}]); }
   };
   const move = e => {
     if(e.pointerId !== id) return;
@@ -919,7 +1020,7 @@ function lineDragStart(ev, i){
     clearTimeout(timer);
     window.removeEventListener('pointermove', move, true); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
     window.removeEventListener('mousemove', block, true); window.removeEventListener('touchmove', block, true);
-    if(ghost){ map.removeLayer(ghost); map.removeLayer(line); ghost = null; }
+    if(ghost){ map.removeLayer(ghost); live.end(); ghost = null; }
     if(active && moved) lineDragAt = Date.now();
     active = false;
   };
@@ -996,7 +1097,16 @@ function render(){
   pts.forEach((p, k) => {
     const kind = k === 0 ? 'start' : (k === pts.length - 1 ? 'end' : 'mid');
     const mk = L.marker([p.lat, p.lng], {draggable:true, icon:pinIcon(kind, p.mode), zIndexOffset: kind === 'mid' ? 0 : 500, autoPan:true}).addTo(routeLayer);
-    mk.on('dragend', ev => movePoint(k, ev.target.getLatLng()));
+    let live = null, lastCalc = 0;
+    mk.on('dragstart', () => { live = livePreview(); });
+    mk.on('drag', ev => {
+      const ll = ev.target.getLatLng(), G = [ll.lat, ll.lng], W = pxMeters(70, ll.lat), lines = [], parts = [];
+      if(k > 0 && segs[k-1]){ const c = segs[k-1].coords, cu = cumOf(c), tot = cu[cu.length - 1]; const keep = c.filter((q, j) => cu[j] <= tot - W); lines.push([[...(keep.length ? keep : [c[0]]), G], pts[k].mode]); parts.push({m:pts[k].mode, a:[pts[k-1].lat, pts[k-1].lng], b:G}); }
+      if(k < pts.length - 1 && segs[k]){ const c = segs[k].coords, cu = cumOf(c); const keep = c.filter((q, j) => cu[j] >= W); lines.push([[G, ...(keep.length ? keep : [c[c.length - 1]])], pts[k + 1].mode]); parts.push({m:pts[k + 1].mode, a:G, b:[pts[k + 1].lat, pts[k + 1].lng]}); }
+      live?.band(lines);
+      if(Date.now() - lastCalc > 350){ lastCalc = Date.now(); live?.calc(parts); }
+    });
+    mk.on('dragend', ev => { live?.end(); live = null; movePoint(k, ev.target.getLatLng()); });
     mk.on('click', () => pointMenu(k, mk));
   });
   renderStats();
