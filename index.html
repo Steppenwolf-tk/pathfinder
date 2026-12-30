@@ -128,6 +128,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <h4>NAKŁADKI</h4>
   <label class="tog">Szlaki piesze<input type="checkbox" id="ovHike"></label>
   <label class="tog">Szlaki rowerowe<input type="checkbox" id="ovBike"></label>
+  <h4>PRZY TRASIE</h4>
+  <label class="tog">Jazy, przeszkody i campingi<input type="checkbox" id="autoTog"></label>
 </div>
 
 <style>
@@ -170,6 +172,12 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .leaflet-tooltip.mktip{background:#062a3c;color:var(--ink);border:1px solid rgba(94,234,212,.35);border-radius:10px;font:700 12px Manrope,sans-serif;padding:4px 9px;box-shadow:0 6px 16px rgba(2,12,22,.45)}
 .leaflet-tooltip-top.mktip::before{border-top-color:#062a3c}
 .mk{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--c);border:2.5px solid #fff;box-shadow:0 5px 14px rgba(3,20,33,.5);display:grid;place-items:center}
+.mk.auto{transform:rotate(-45deg) scale(.82);border-width:2px;box-shadow:0 3px 10px rgba(3,20,33,.45)}
+.tl.auto .dot{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.autoh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 4px 6px;color:var(--ink2);font-size:12px;font-weight:800;letter-spacing:.4px}
+.autoh button{color:var(--aqua);font-weight:800;font-size:12px}
+.pmenu .det{display:block;color:var(--ink2);font-size:12.5px;line-height:1.45;margin:0 0 8px}
+.pmenu .det a{color:var(--aqua)}
 .mk svg{transform:rotate(45deg);width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mkform{min-width:244px}
 .mkform .km{display:block;color:var(--ink2);font-size:12px;font-weight:700;margin:-4px 0 8px}
@@ -402,7 +410,7 @@ if(!Array.isArray(pts) || !Array.isArray(segs) || segs.length !== Math.max(0, pt
 // odcinki zapisane w połowie liczenia albo bez geometrii zostaną przeliczone po starcie
 const brokenSegs = segs.map((s, i) => (!s || s.pending || !Array.isArray(s.coords) || s.coords.length < 2) ? i : -1).filter(i => i >= 0);
 let marks = store.get('marks', []);  // [{id,lat,lng,type,name,note}] własne znaczniki przypięte do trasy
-const save = () => { store.set('pts', pts); store.set('segs', segs); store.set('marks', marks); };
+const save = () => { store.set('pts', pts); store.set('segs', segs); store.set('marks', marks); store.set('auto', autoPts); store.set('autoHide', autoHide); };
 
 /* ================= mapa i warstwy ================= */
 const map = L.map('map', {zoomControl:false, worldCopyJump:true});
@@ -482,7 +490,7 @@ const hoverDot = L.circleMarker([0, 0], {radius:7, color:'#fff', weight:3, fillC
 // pyta go pierwszego, a jeśli po 3,5 s nie ma odpowiedzi, równolegle pyta następny. Wygrywa pierwsza odpowiedź.
 const opStat = store.get('opStat', {});
 const opScore = u => { const st = opStat[u] || {}; return (st.ms ?? 4000) + (st.failAt && Date.now() - st.failAt < 600000 ? 60000 : 0); };
-function overpass(q){
+function overpass(q, tmo = 15000){
   const order = [...OVERPASS].sort((a, b) => opScore(a) - opScore(b));
   return new Promise((resolve, reject) => {
     let idx = 0, active = 0, done = false, lastErr = null;
@@ -492,7 +500,7 @@ function overpass(q){
       if(done || idx >= order.length) return finishFail();
       const url = order[idx++], ac = new AbortController(), t0 = performance.now();
       ctrls.push(ac); active++;
-      const to = setTimeout(() => ac.abort(), 15000);
+      const to = setTimeout(() => ac.abort(), tmo);
       fetch(url, {method:'POST', body:'data=' + encodeURIComponent(q), headers:{'Content-Type':'application/x-www-form-urlencoded'}, signal:ac.signal})
         .then(r => { if(!r.ok) throw new Error('Overpass HTTP ' + r.status); return r.json(); })
         .then(j => {
@@ -841,7 +849,7 @@ function enqueue(fn){
   pending++; status('liczę...', true);
   chain = chain.then(fn).then(res => { if(res !== 'clean'){ dirty = pts.length > 0; store.set('dirty', dirty); } })
     .catch(e => { console.error(e); toast('Błąd: ' + e.message); })
-    .finally(() => { if(--pending === 0){ status('', false); scheduleElev(); } save(); render(); renderRoutes(); });
+    .finally(() => { if(--pending === 0){ status('', false); scheduleElev(); scheduleAuto(); } save(); render(); renderRoutes(); });
 }
 
 function addPoint(ll){
@@ -915,6 +923,7 @@ function render(){
   });
   geo = buildGeo();
   renderMarks();
+  renderAuto();
   pts.forEach((p, k) => {
     const kind = k === 0 ? 'start' : (k === pts.length - 1 ? 'end' : 'mid');
     const mk = L.marker([p.lat, p.lng], {draggable:true, icon:pinIcon(kind, p.mode), zIndexOffset: kind === 'mid' ? 0 : 500, autoPan:true}).addTo(routeLayer);
@@ -1045,7 +1054,7 @@ function markMenu(m, ll){
 
 function renderMarkList(){
   const box = $('#markList');
-  if(!marks.length){ box.innerHTML = '<p class="muted" style="margin:0 4px">Dotknij trasy w dowolnym miejscu, żeby dodać znacznik, np. nocleg, wodę albo przeszkodę. Noclegi dzielą trasę na etapy dzienne.</p>'; return; }
+  if(!marks.length){ box.innerHTML = '<p class="muted" style="margin:0 4px">Dotknij trasy w dowolnym miejscu, żeby dodać znacznik, np. nocleg, wodę albo przeszkodę. Noclegi dzielą trasę na etapy dzienne.</p>' + autoListHtml(); bindAutoList(box); return; }
   const list = placed();
   let html = list.map(({m, p, on}) => `<div class="tl mkrow" data-id="${esc(m.id)}" style="--c:${(MK[m.type] || MK.inne).c}"><span class="dot pin2">${mkSvg(m.type)}</span><span style="flex:1;min-width:0"><b>${esc(m.name)}</b><small class="note">${esc((MK[m.type] || MK.inne).pl)}${m.note ? ' · ' + esc(m.note) : ''}</small></span><span class="r num">${on ? fmtKm(p.d) + ' km' : '<small>poza trasą</small>'}</span></div>`).join('');
   // etapy: start -> nocleg -> nocleg -> meta
@@ -1060,12 +1069,213 @@ function renderMarkList(){
     }
     html += `<div class="card stages">${rows.join('')}</div>`;
   }
-  box.innerHTML = html;
+  box.innerHTML = html + autoListHtml();
+  bindAutoList(box);
   box.querySelectorAll('.mkrow').forEach(r => r.onclick = () => {
     const m = marks.find(x => x.id === r.dataset.id); if(!m) return;
     if(!isWide()) sheet.classList.add('closed');
     map.setView([m.lat, m.lng], Math.max(map.getZoom(), 14));
     setTimeout(() => markMenu(m), isWide() ? 50 : 380);
+  });
+}
+
+
+/* ================= przy trasie: jazy, przeszkody, campingi z OSM ================= */
+// Po wyznaczeniu trasy po wodzie apka sama pyta OpenStreetMap o jazy, zapory, śluzy, bystrza, wodospady (do 150 m od osi rzeki)
+// i campingi / pola namiotowe (do 600 m). Pokazuje je jako swoje punkty z kilometrem trasy. Lista zapisuje się z trasą.
+const AK = {
+  zapora:   {pl:'Zapora',   c:'#991b1b', sym:'Danger Area', f:['zapora', 'zapory', 'zapór'],        svg:'<path d="M7 4h10l2 16H5z"/><path d="M9 9h6M8.5 14h7"/>'},
+  jaz:      {pl:'Jaz',      c:'#dc2626', sym:'Danger Area', f:['jaz', 'jazy', 'jazów'],             svg:'<path d="M3 8h18M6 8v5M12 8v5M18 8v5"/><path d="M3 17c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/>'},
+  sluza:    {pl:'Śluza',    c:'#ea580c', sym:'Danger Area', f:['śluza', 'śluzy', 'śluz'],           svg:'<path d="M5 4v16M19 4v16M5 20h14"/><path d="M5 8l7 4 7-4"/>'},
+  bystrze:  {pl:'Bystrze',  c:'#d97706', sym:'Danger Area', f:['bystrze', 'bystrza', 'bystrzy'],    svg:'<path d="M3 7c2-2 4 2 6 0s4 2 6 0 4 2 6 0M3 12c2-2 4 2 6 0s4 2 6 0 4 2 6 0M3 17c2-2 4 2 6 0s4 2 6 0 4 2 6 0"/>'},
+  wodospad: {pl:'Wodospad', c:'#be185d', sym:'Danger Area', f:['wodospad', 'wodospady', 'wodospadów'], svg:'<path d="M3 5h9v3M12 8h9"/><path d="M8 8v12M12 8v12M16 11v9"/>'},
+  camping:  {pl:'Camping / pole namiotowe', c:'#7c3aed', sym:'Campground', f:['camping', 'campingi', 'campingów'], svg:'<path d="M2.5 20h19"/><path d="M12 5 4 20M12 5l8 15"/><path d="M12 13l-2.5 7M12 13l2.5 7"/>'}
+};
+const OBST = ['zapora', 'jaz', 'sluza', 'bystrze', 'wodospad'];
+const plural = (n, [one, few, many]) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
+let autoPts = store.get('auto', null);       // {key, items:[{id, lat, lng, kind, tags}]}
+let autoHide = store.get('autoHide', []);    // ukryte punkty (id OSM)
+let autoOn = store.get('autoOn', true), autoState = '', autoT = null, autoReq = 0;
+const autoLayer = L.layerGroup().addTo(map);
+const autoRefs = new Map();
+$('#autoTog').checked = autoOn;
+$('#autoTog').onchange = e => { autoOn = e.target.checked; store.set('autoOn', autoOn); if(autoOn) refreshAuto(); else { renderAuto(); renderMarkList(); } };
+
+function autoKind(t){
+  if(t.tourism === 'camp_site') return 'camping';
+  if(t.waterway === 'dam') return 'zapora';
+  if(t.waterway === 'weir' || t.waterway === 'sluice_gate') return 'jaz';
+  if(t.waterway === 'lock_gate' || t.lock === 'yes') return 'sluza';
+  if(t.waterway === 'waterfall') return 'wodospad';
+  if(t.waterway === 'rapids' || t.whitewater === 'rapid') return 'bystrze';
+  return null;
+}
+const autoTitle = it => it.tags.name || (it.tags.waterway === 'sluice_gate' ? 'Zastawka' : it.kind === 'camping' ? (it.tags.camp_site === 'basic' ? 'Pole biwakowe' : 'Camping') : AK[it.kind].pl);
+function autoDetails(it){
+  const t = it.tags, out = [];
+  if(t.waterway === 'sluice_gate') out.push('zastawka');
+  if(t.height) out.push('wysokość ' + esc(t.height) + (/^[\d.,]+$/.test(t.height) ? ' m' : ''));
+  if(t.canoe) out.push('kajaki: ' + esc(t.canoe));
+  if(t.portage) out.push('przenoska: ' + esc(t.portage));
+  if(t.operator) out.push(esc(t.operator));
+  if(t.tents === 'yes') out.push('namioty');
+  if(t.fee) out.push(t.fee === 'no' ? 'bezpłatnie' : 'płatne');
+  if(t.opening_hours) out.push('otwarte: ' + esc(t.opening_hours));
+  if(t.phone || t['contact:phone']) out.push('tel. ' + esc(t.phone || t['contact:phone']));
+  if(t.description) out.push(esc(t.description));
+  const www = t.website || t['contact:website'];
+  if(www && /^https?:\/\//.test(www)) out.push(`<a href="${esc(www)}" target="_blank" rel="noopener">strona www</a>`);
+  return out.join(' · ');
+}
+
+// trasa po wodzie uproszczona do kilkuset punktów - tyle wystarczy do zapytania "w pasie wokół linii"
+function simplify(c, tol){
+  if(c.length < 3) return c.slice();
+  const kx = 111320 * Math.cos(c[0][0] * Math.PI / 180), ky = 110540, keep = new Uint8Array(c.length);
+  keep[0] = keep[c.length - 1] = 1;
+  const st = [[0, c.length - 1]];
+  while(st.length){
+    const [i, j] = st.pop(); let md = 0, mi = -1;
+    const ax = c[i][1] * kx, ay = c[i][0] * ky, dx = c[j][1] * kx - ax, dy = c[j][0] * ky - ay, L2 = dx*dx + dy*dy;
+    for(let k = i + 1; k < j; k++){
+      const px = c[k][1] * kx - ax, py = c[k][0] * ky - ay;
+      const t = L2 ? Math.max(0, Math.min(1, (px*dx + py*dy) / L2)) : 0, d = Math.hypot(px - t*dx, py - t*dy);
+      if(d > md){ md = d; mi = k; }
+    }
+    if(md > tol && mi > 0){ keep[mi] = 1; st.push([i, mi], [mi, j]); }
+  }
+  return c.filter((_, k) => keep[k]);
+}
+function waterLines(){
+  const runs = []; let cur = null;
+  segs.forEach(s => {
+    if(!s || s.pending || s.mode !== 'water' || !Array.isArray(s.coords) || s.coords.length < 2){ cur = null; return; }
+    if(!cur){ cur = []; runs.push(cur); }
+    cur.push(...s.coords);
+  });
+  return runs;
+}
+
+function scheduleAuto(){ clearTimeout(autoT); autoT = setTimeout(refreshAuto, 900); }
+async function refreshAuto(){
+  if(!autoOn){ renderAuto(); return; }
+  const runs = waterLines();
+  if(!runs.length){ autoPts = null; store.set('auto', null); autoState = ''; renderAuto(); renderMarkList(); return; }
+  let tol = 25, lines;
+  do{ lines = runs.map(r => simplify(r, tol)); tol *= 1.6; }while(lines.reduce((s, l) => s + l.length, 0) > 450);
+  const key = lines.map(l => l.map(p => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(',')).join('|');
+  if(autoPts && autoPts.key === key){ renderAuto(); renderMarkList(); return; }
+  const req = ++autoReq;
+  autoState = 'loading'; renderMarkList();
+  const ll = l => l.map(p => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(',');
+  const parts = lines.map(l => `nwr(around:150,${ll(l)})[~"^(waterway|lock|whitewater)$"~"^(weir|dam|lock_gate|sluice_gate|waterfall|rapids|rapid|yes)$"];nwr(around:600,${ll(l)})["tourism"="camp_site"];`).join('');
+  try{
+    const data = await overpass(`[out:json][timeout:60];(${parts});out tags center;`, 60000);
+    if(req !== autoReq) return;
+    const items = [];
+    for(const el of data.elements || []){
+      const t = el.tags || {}, kind = autoKind(t), lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon;
+      if(!kind || lat == null) continue;
+      if(t.waterway === 'dam' && el.type === 'node' && !t.name) continue;   // drobne progi zaznaczone jako punkt "dam" bez nazwy zwykle dublują jaz
+      items.push({id:el.type[0] + el.id, lat:+lat.toFixed(6), lng:+lng.toFixed(6), kind, tags:t});
+    }
+    autoPts = {key, items, at:Date.now()};
+    store.set('auto', autoPts); autoState = '';
+    // zapisana, niezmieniona trasa: dopisz punkty do jej zapisu po cichu, bez oznaczania zmian
+    if(currentId && !dirty){ const r = await idb.get('route:' + currentId); if(r){ r.auto = autoPts; await idb.put('route:' + currentId, r); } }
+  }catch(e){
+    if(req !== autoReq) return;
+    autoState = 'error:' + e.message;
+  }
+  renderAuto(); renderMarkList();
+}
+
+// punkty na trasie z kilometrem; ten sam obiekt zmapowany kilka razy (np. dwie bramy śluzy, jaz jako linia i punkt) liczymy raz
+function autoVisible(){
+  if(!autoOn || !autoPts || !geo) return [];
+  const list = [];
+  for(const it of autoPts.items){
+    if(autoHide.includes(it.id)) continue;
+    const p = project(it);
+    if(!p) continue;
+    const isObst = OBST.includes(it.kind);
+    if(p.off > (isObst ? 200 : 700)) continue;
+    list.push({it, p, isObst});
+  }
+  list.sort((a, b) => a.p.d - b.p.d);
+  const out = [];
+  for(const o of list){
+    const prev = out.findLast(x => x.isObst === o.isObst && Math.abs(x.p.d - o.p.d) < (o.it.kind === 'sluza' ? 400 : o.isObst ? 120 : 250) && (o.isObst || hav(x.it, o.it) < 250));
+    if(prev){
+      prev.ids.push(o.it.id);
+      if(o.isObst && OBST.indexOf(o.it.kind) < OBST.indexOf(prev.it.kind)) Object.assign(prev, o, {ids:prev.ids});
+      else if(!prev.it.tags.name && o.it.tags.name) prev.it = {...prev.it, tags:{...prev.it.tags, name:o.it.tags.name}};
+      continue;
+    }
+    out.push({...o, ids:[o.it.id]});
+  }
+  return out;
+}
+
+function renderAuto(){
+  autoLayer.clearLayers(); autoRefs.clear();
+  for(const o of autoVisible()){
+    const k = AK[o.it.kind];
+    const mk = L.marker([o.it.lat, o.it.lng], {icon:L.divIcon({className:'', html:`<div class="mk auto" style="--c:${k.c}"><svg viewBox="0 0 24 24">${k.svg}</svg></div>`, iconSize:[30,30], iconAnchor:[15,32], popupAnchor:[0,-28], tooltipAnchor:[0,-26]}), zIndexOffset:o.isObst ? 700 : 600, bubblingMouseEvents:false}).addTo(autoLayer);
+    mk.bindTooltip(esc(autoTitle(o.it)), {direction:'top', className:'mktip'});
+    mk.on('click', () => { mk.closeTooltip(); autoMenu(o); });
+    autoRefs.set(o.it.id, mk);
+  }
+}
+
+function autoMenu(o){
+  const it = o.it, k = AK[it.kind], det = autoDetails(it);
+  const el = document.createElement('div'); el.className = 'pmenu mkform';
+  el.innerHTML = `<b>${esc(autoTitle(it))}</b>
+    <span class="km">${autoTitle(it) !== k.pl ? esc(k.pl) + ' · ' : ''}${fmtKm(o.p.d)} km od startu${o.p.off > 60 ? ' · ' + Math.round(o.p.off / 10) * 10 + ' m od rzeki' : ''}</span>
+    ${det ? `<span class="det">${det}</span>` : ''}
+    <span class="det">Z OpenStreetMap · <a href="https://www.openstreetmap.org/${({n:'node', w:'way', r:'relation'})[it.id[0]]}/${it.id.slice(1)}" target="_blank" rel="noopener">zobacz w OSM</a></span>
+    <div class="row"><button class="pri keep">Zachowaj jako mój</button><button class="hide">Ukryj</button></div>`;
+  el.querySelector('.keep').onclick = () => {
+    map.closePopup();
+    const note = [k.pl, det.replace(/<[^>]+>/g, '')].filter(Boolean).join(' · ');
+    enqueue(async () => {
+      marks.push({id:'m' + Date.now().toString(36), lat:it.lat, lng:it.lng, type:it.kind === 'camping' ? 'nocleg' : 'uwaga', name:autoTitle(it), note:note.slice(0, 500)});
+      autoHide = [...autoHide, ...o.ids]; store.set('autoHide', autoHide);
+    });
+    toast(`„${autoTitle(it)}” jest teraz Twoim znacznikiem${it.kind === 'camping' ? ' (nocleg, liczy się do etapów)' : ''}.`, 3000);
+  };
+  el.querySelector('.hide').onclick = () => {
+    map.closePopup();
+    enqueue(async () => { autoHide = [...autoHide, ...o.ids]; store.set('autoHide', autoHide); });
+  };
+  L.DomEvent.disableClickPropagation(el);
+  L.popup({offset:[0, -28], minWidth:240, maxWidth:300, autoPanPaddingTopLeft:[10, 80]}).setLatLng([it.lat, it.lng]).setContent(el).openOn(map);
+}
+
+function autoListHtml(){
+  if(!autoOn || !waterLines().length) return '';
+  if(autoState === 'loading') return '<div class="autoh"><span>PRZY TRASIE</span></div><p class="muted" style="margin:0 4px">Szukam jazów, przeszkód i campingów wzdłuż rzeki...</p>';
+  if(autoState.startsWith('error:')) return `<div class="autoh"><span>PRZY TRASIE</span><button data-auto="retry">Spróbuj ponownie</button></div><p class="muted" style="margin:0 4px">Nie udało się pobrać punktów z OpenStreetMap (${esc(autoState.slice(6))}).</p>`;
+  const vis = autoVisible();
+  const hid = autoHide.length ? '<button data-auto="unhide">Pokaż ukryte</button>' : '';
+  if(!vis.length) return `<div class="autoh"><span>PRZY TRASIE</span>${hid}</div><p class="muted" style="margin:0 4px">W OpenStreetMap nie ma jazów, przeszkód ani campingów przy tej trasie.</p>`;
+  const cnt = {}; vis.forEach(o => cnt[o.it.kind] = (cnt[o.it.kind] || 0) + 1);
+  const sum = Object.keys(AK).filter(k => cnt[k]).map(k => cnt[k] + ' ' + plural(cnt[k], AK[k].f)).join(', ');
+  return `<div class="autoh"><span>PRZY TRASIE: ${esc(sum).toUpperCase()}</span>${hid}</div>` + vis.map(o => {
+    const k = AK[o.it.kind], det = autoDetails(o.it).replace(/<[^>]+>/g, ''), title = autoTitle(o.it);
+    const sub = [title !== k.pl ? k.pl : '', o.p.off > 60 && !o.isObst ? Math.round(o.p.off / 10) * 10 + ' m od rzeki' : '', det].filter(Boolean).join(' · ');
+    return `<div class="tl mkrow auto" data-auto-id="${esc(o.it.id)}" style="--c:${k.c}"><span class="dot pin2"><svg viewBox="0 0 24 24">${k.svg}</svg></span><span style="flex:1;min-width:0"><b>${esc(title)}</b>${sub ? `<small class="note">${esc(sub)}</small>` : ''}</span><span class="r num">${fmtKm(o.p.d)} km</span></div>`;
+  }).join('');
+}
+function bindAutoList(box){
+  box.querySelector('[data-auto="retry"]')?.addEventListener('click', () => { autoPts = null; refreshAuto(); });
+  box.querySelector('[data-auto="unhide"]')?.addEventListener('click', () => enqueue(async () => { autoHide = []; store.set('autoHide', autoHide); }));
+  box.querySelectorAll('[data-auto-id]').forEach(r => r.onclick = () => {
+    const o = autoVisible().find(x => x.it.id === r.dataset.autoId); if(!o) return;
+    if(!isWide()) sheet.classList.add('closed');
+    map.setView([o.it.lat, o.it.lng], Math.max(map.getZoom(), 14));
+    setTimeout(() => autoMenu(o), isWide() ? 50 : 380);
   });
 }
 
@@ -1199,7 +1409,7 @@ $('#newRoute').onclick = () => {
     return;
   }
   clearTimeout(confirmT); b.classList.remove('confirm'); b.textContent = 'Nowa trasa';
-  enqueue(async () => { pts = []; segs = []; marks = []; currentId = null; store.set('currentId', null); dirty = false; store.set('dirty', false); $('#routeName').value = ''; return 'clean'; });
+  enqueue(async () => { pts = []; segs = []; marks = []; autoPts = null; autoHide = []; currentId = null; store.set('currentId', null); dirty = false; store.set('dirty', false); $('#routeName').value = ''; return 'clean'; });
 };
 
 [['spWater','water'],['spLand','land'],['spPortage','portage']].forEach(([id, m]) => {
@@ -1269,7 +1479,7 @@ async function saveRoute(){
   const cur = routesMeta.find(r => r.id === currentId);
   // ta sama nazwa = nadpisanie bieżącej trasy, inna nazwa = nowa trasa
   const id = cur && cur.name === name ? cur.id : 'r' + Date.now().toString(36);
-  const ok = await idb.put('route:' + id, {name, pts, segs, marks, saved:Date.now()});
+  const ok = await idb.put('route:' + id, {name, pts, segs, marks, auto:autoPts, autoHide, saved:Date.now()});
   if(ok == null){ toast('Nie udało się zapisać trasy w przeglądarce.'); return; }
   const meta = {...(routesMeta.find(r => r.id === id) || {}), id, name, dist:totals().total, n:pts.length, updated:Date.now()};
   routesMeta = [meta, ...routesMeta.filter(r => r.id !== id)];
@@ -1288,7 +1498,7 @@ async function openRoute(id, btn){
   const r = await idb.get('route:' + id);
   if(!r || !Array.isArray(r.pts) || !Array.isArray(r.segs)){ toast('Nie znaleziono danych tej trasy w przeglądarce.'); return; }
   enqueue(async () => {
-    pts = r.pts; segs = r.segs; marks = Array.isArray(r.marks) ? r.marks : []; currentId = id; store.set('currentId', id); dirty = false; store.set('dirty', false);
+    pts = r.pts; segs = r.segs; marks = Array.isArray(r.marks) ? r.marks : []; autoPts = r.auto || null; autoHide = r.autoHide || []; currentId = id; store.set('currentId', id); dirty = false; store.set('dirty', false);
     $('#routeName').value = r.name;
     const all = segs.flatMap(s => s.coords || []);
     if(all.length) map.fitBounds(L.latLngBounds(all), fitPad());
@@ -1395,7 +1605,7 @@ const drive = (() => {
         if(!f || m.updated > rUpd + 1000){
           const data = await idb.get('route:' + m.id); if(!data) continue;
           const meta = {name:fileName(m.name), mimeType:'application/json', appProperties:{pfId:m.id, updated:String(m.updated)}};
-          const body = {format:'pathfinder-route', version:1, id:m.id, name:m.name, updated:m.updated, dist:m.dist, n:m.n, pts:data.pts, segs:data.segs, marks:data.marks || []};
+          const body = {format:'pathfinder-route', version:1, id:m.id, name:m.name, updated:m.updated, dist:m.dist, n:m.n, pts:data.pts, segs:data.segs, marks:data.marks || [], auto:data.auto || null, autoHide:data.autoHide || []};
           const res = f
             ? await api(`${UP}/files/${f.id}?uploadType=multipart&fields=id`, {method:'PATCH', ...multipart(meta, body)})
             : await api(`${UP}/files?uploadType=multipart&fields=id`, {method:'POST', ...multipart({...meta, parents:[fid]}, body)});
@@ -1411,7 +1621,7 @@ const drive = (() => {
       store.set('routesMeta', routesMeta);
       st.lastSync = Date.now(); saveSt();
       renderRoutes();
-      if(changedOpen){ const r = await idb.get('route:' + currentId); if(r) enqueue(async () => { pts = r.pts; segs = r.segs; marks = r.marks || []; $('#routeName').value = r.name; return 'clean'; }); }
+      if(changedOpen){ const r = await idb.get('route:' + currentId); if(r) enqueue(async () => { pts = r.pts; segs = r.segs; marks = r.marks || []; autoPts = r.auto || null; autoHide = r.autoHide || []; $('#routeName').value = r.name; return 'clean'; }); }
     }catch(e){ console.error(e); err = e.auth ? 'auth' : e.message; }
     busy = false; ui();
     if(again){ again = false; sync(); }
@@ -1419,7 +1629,7 @@ const drive = (() => {
   async function pull(f, m){
     const d = await api(`${API}/files/${f.id}?alt=media`);
     if(!d || !Array.isArray(d.pts) || !Array.isArray(d.segs)) return false;
-    await idb.put('route:' + m.id, {name:d.name, pts:d.pts, segs:d.segs, marks:d.marks || [], saved:d.updated});
+    await idb.put('route:' + m.id, {name:d.name, pts:d.pts, segs:d.segs, marks:d.marks || [], auto:d.auto || null, autoHide:d.autoHide || [], saved:d.updated});
     Object.assign(m, {name:d.name, dist:d.dist || 0, n:d.n || d.pts.length, updated:+f.appProperties.updated || d.updated || Date.now(), driveId:f.id});
     return true;
   }
@@ -1491,10 +1701,11 @@ function exportGpx(){
   segs.forEach(s => s.coords.forEach(c => { const l = coords[coords.length - 1]; if(!l || hav(l, c) > 0.5) coords.push(c); }));
   const wpt = pts.map((p, k) => `  <wpt lat="${p.lat.toFixed(6)}" lon="${p.lng.toFixed(6)}"><name>${k === 0 ? 'Start' : k === pts.length - 1 ? 'Meta' : 'Punkt ' + k}</name>${k ? `<desc>${MODE_PL[p.mode]}</desc>` : ''}</wpt>`).join('\n');
   const mwpt = marks.map(m => `  <wpt lat="${m.lat.toFixed(6)}" lon="${m.lng.toFixed(6)}"><name>${esc(m.name)}</name>${m.note ? `<desc>${esc(m.note)}</desc>` : ''}<sym>${(MK[m.type] || MK.inne).sym}</sym><type>${esc((MK[m.type] || MK.inne).pl)}</type></wpt>`).join('\n');
+  const awpt = autoVisible().map(({it}) => `  <wpt lat="${it.lat.toFixed(6)}" lon="${it.lng.toFixed(6)}"><name>${esc(autoTitle(it))}</name><desc>${esc(AK[it.kind].pl + ' (OpenStreetMap)')}</desc><sym>${AK[it.kind].sym}</sym><type>${esc(AK[it.kind].pl)}</type></wpt>`).join('\n');
   const gpx = `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Tomek's Pathfinder" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>${esc(name)}</name><desc>${fmtKm(total)} km, ok. ${fmtH(hours)}</desc><time>${d.toISOString()}</time></metadata>
-${wpt}${mwpt ? '\n' + mwpt : ''}
+${wpt}${mwpt ? '\n' + mwpt : ''}${awpt ? '\n' + awpt : ''}
   <trk><name>${esc(name)}</name><trkseg>
 ${coords.map(c => `    <trkpt lat="${c[0].toFixed(6)}" lon="${c[1].toFixed(6)}"/>`).join('\n')}
   </trkseg></trk>
