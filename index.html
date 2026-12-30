@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#031421">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pathfinder">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Tomek's Pathfinder</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lgR%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%227%22%20y1%3D%2214%22%20x2%3D%2240%22%20y2%3D%2234%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2399f6e4%22/%3E%3Cstop%20offset%3D%22.32%22%20stop-color%3D%22%232dd4bf%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%2322d3ee%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b82f6%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22lgS%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.35%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22/%3E%3C/linearGradient%3E%3CradialGradient%20id%3D%22lgB%22%20cx%3D%22.25%22%20cy%3D%22.15%22%20r%3D%221.1%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230f5470%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23082a40%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2304131f%22/%3E%3C/radialGradient%3E%3CclipPath%20id%3D%22lgC%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2214%22/%3E%3C/clipPath%3E%3C/defs%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2214%22%20fill%3D%22url%28%23lgB%29%22/%3E%3Cg%20clip-path%3D%22url%28%23lgC%29%22%3E%3Cpath%20d%3D%22M7.7%203.7%20L7.5%204.4%20L7.3%205.2%20L7.2%205.9%20L7.1%206.5%20L7.2%207.2%20L7.3%207.8%20L7.4%208.4%20L7.7%209.0%20L7.9%209.6%20L8.2%2010.1%20L8.5%2010.6%20L8.9%2011.1%20L9.3%2011.6%20L9.6%2012.0%20L10.0%2012.4%20L10.4%2012.9%20L10.8%2013.3%20L11.1%2013.7%20L11.4%2014.1%20L11.8%2014.5%20L12.0%2014.8%20L12.3%2015.2%20L12.5%2015.6%20L12.7%2016.0%20L12.8%2016.3%20L12.9%2016.7%20L13.0%2017.0%20L13.0%2017.4%20L13.0%2017.8%20L12.9%2018.3%20L12.8%2018.8%20L12.8%2019.4%20L12.8%2019.9%20L12.9%2020.5%20L13.0%2021.0%20L13.2%2021.5%20L13.4%2022.0%20L13.6%2022.4%20L13.9%2022.8%20L14.2%2023.2%20L14.5%2023.6%20L14.9%2023.9%20L15.2%2024.2%20L15.6%2024.5%20L15.9%2024.8%20L16.3%2025.1%20L16.7%2025.4%20L17.1%2025.7%20L17.4%2025.9%20L17.8%2026.2%20L18.1%2026.4%20L18.5%2026.7%20L18.8%2026.9%20L19.2%2027.2%20L19.5%2027.4%20L19.8%2027.7%20L20.0%2027.9%20L20.3%2028.1%20L20.5%2028.4%20L20.8%2028.7%20L20.5%2027.4%20L20.5%2027.6%20L20.4%2027.7%20L20.4%2027.9%20L20.4%2028.0%20L20.3%2028.1%20L20.3%2028.3%20L20.2%2028.5%20L20.1%2028.7%20L20.0%2028.9%20L19.8%2029.1%20L19.7%2029.4%20L19.5%2029.7%20L19.4%2030.0%20L19.2%2030.3%20L19.0%2030.7%20L18.8%2031.0%20L18.6%2031.5%20L18.4%2031.9%20L18.2%2032.4%20L18.1%2032.9%20L17.9%2033.4%20L17.8%2034.0%20L17.7%2034.6%20L17.7%2035.3%20L17.7%2036.0%20L17.8%2036.7%20L17.9%2037.4%20L18.1%2038.1%20L18.3%2038.7%20L18.6%2039.3%20L18.8%2039.8%20L19.0%2040.3%20L19.3%2040.7%20L19.6%2041.2%20L19.9%2041.6%20L20.2%2041.9%20L20.5%2042.3%20L20.8%2042.6%20L21.1%2042.9%20L21.3%2043.1%20L21.6%2043.4%20L21.8%2043.6%20L22.1%2043.8%20L22.3%2044.1%20L22.5%2044.3%20L22.7%2044.5%20L22.8%2044.6%20L23.0%2044.8%20L23.1%2045.0%20L23.2%2045.2%20L23.3%2045.3%20L23.4%2045.5%20L23.5%2045.7%20L23.6%2045.8%20L23.7%2046.0%20L23.8%2046.2%20L23.8%2046.4%20L23.9%2046.6%20L23.9%2046.8%20L24.0%2047.2%20L33.1%2044.7%20L32.9%2044.1%20L32.7%2043.5%20L32.4%2042.9%20L32.1%2042.3%20L31.8%2041.7%20L31.5%2041.2%20L31.2%2040.7%20L30.8%2040.2%20L30.5%2039.8%20L30.1%2039.4%20L29.8%2039.0%20L29.4%2038.6%20L29.1%2038.3%20L28.7%2038.0%20L28.4%2037.8%20L28.1%2037.5%20L27.8%2037.3%20L27.5%2037.1%20L27.3%2036.9%20L27.1%2036.7%20L26.9%2036.5%20L26.7%2036.4%20L26.5%2036.3%20L26.4%2036.2%20L26.3%2036.1%20L26.2%2036.0%20L26.1%2035.9%20L26.1%2035.9%20L26.0%2035.9%20L25.9%2035.8%20L25.8%2035.6%20L25.8%2035.5%20L25.7%2035.4%20L25.7%2035.3%20L25.7%2035.3%20L25.6%2035.2%20L25.6%2035.2%20L25.6%2035.1%20L25.6%2035.0%20L25.6%2034.9%20L25.6%2034.7%20L25.7%2034.5%20L25.8%2034.3%20L25.8%2034.1%20L25.9%2033.8%20L26.0%2033.5%20L26.2%2033.2%20L26.3%2032.9%20L26.5%2032.5%20L26.6%2032.1%20L26.8%2031.7%20L26.9%2031.3%20L27.1%2030.8%20L27.2%2030.3%20L27.3%2029.8%20L27.4%2029.2%20L27.5%2028.7%20L27.5%2028.1%20L27.5%2027.4%20L27.4%2026.9%20L27.0%2028.7%20L27.3%2028.4%20L27.5%2028.2%20L27.8%2027.9%20L28.1%2027.7%20L28.4%2027.4%20L28.7%2027.2%20L29.0%2026.9%20L29.4%2026.7%20L29.8%2026.5%20L30.2%2026.2%20L30.6%2025.9%20L31.0%2025.7%20L31.4%2025.4%20L31.8%2025.1%20L32.2%2024.9%20L32.5%2024.6%20L32.9%2024.3%20L33.3%2023.9%20L33.7%2023.6%20L34.0%2023.2%20L34.3%2022.8%20L34.6%2022.4%20L34.9%2022.0%20L35.1%2021.5%20L35.3%2021.0%20L35.4%2020.5%20L35.5%2019.9%20L35.5%2019.3%20L35.5%2018.8%20L35.4%2018.3%20L35.3%2017.8%20L35.3%2017.4%20L35.4%2017.1%20L35.4%2016.7%20L35.5%2016.4%20L35.7%2016.1%20L35.8%2015.8%20L36.1%2015.4%20L36.3%2015.1%20L36.6%2014.8%20L37.0%2014.4%20L37.3%2014.1%20L37.7%2013.7%20L38.1%2013.4%20L38.5%2013.0%20L38.9%2012.6%20L39.3%2012.3%20L39.7%2011.9%20L40.1%2011.5%20L40.4%2011.0%20L40.7%2010.6%20L41.0%2010.1%20L41.3%209.6%20L41.5%209.0%20L41.6%208.4%20L41.7%207.8%20L41.6%207.2%20L41.5%206.6%20L41.3%205.9%20L41.1%205.3%20L39.8%205.7%20L40.0%206.3%20L40.1%206.8%20L40.1%207.3%20L40.0%207.7%20L39.9%208.1%20L39.8%208.4%20L39.6%208.8%20L39.4%209.1%20L39.2%209.4%20L38.9%209.7%20L38.6%2010.0%20L38.2%2010.3%20L37.9%2010.7%20L37.5%2011.0%20L37.1%2011.3%20L36.6%2011.6%20L36.2%2011.9%20L35.7%2012.2%20L35.3%2012.6%20L34.9%2013.0%20L34.5%2013.4%20L34.1%2013.8%20L33.7%2014.2%20L33.3%2014.8%20L33.0%2015.3%20L32.8%2015.9%20L32.6%2016.5%20L32.5%2017.2%20L32.4%2018.0%20L32.5%2018.6%20L32.5%2019.0%20L32.5%2019.3%20L32.5%2019.5%20L32.4%2019.7%20L32.3%2019.9%20L32.2%2020.1%20L32.1%2020.3%20L31.9%2020.5%20L31.8%2020.7%20L31.6%2020.9%20L31.3%2021.1%20L31.1%2021.3%20L30.8%2021.5%20L30.5%2021.7%20L30.1%2021.9%20L29.8%2022.1%20L29.4%2022.3%20L29.0%2022.5%20L28.6%2022.7%20L28.2%2022.9%20L27.8%2023.2%20L27.4%2023.4%20L27.0%2023.6%20L26.5%2023.9%20L26.1%2024.1%20L25.7%2024.4%20L25.3%2024.7%20L24.8%2025.0%20L24.4%2025.3%20L24.1%2025.7%20L24.0%2025.6%20L23.9%2025.6%20L23.6%2025.3%20L23.2%2024.9%20L22.8%2024.6%20L22.4%2024.3%20L22.0%2024.0%20L21.5%2023.7%20L21.1%2023.5%20L20.7%2023.2%20L20.3%2023.0%20L19.9%2022.8%20L19.6%2022.6%20L19.2%2022.4%20L18.8%2022.1%20L18.5%2021.9%20L18.2%2021.7%20L17.9%2021.5%20L17.6%2021.4%20L17.3%2021.2%20L17.1%2021.0%20L16.9%2020.8%20L16.7%2020.6%20L16.5%2020.4%20L16.4%2020.3%20L16.3%2020.1%20L16.2%2019.9%20L16.1%2019.7%20L16.1%2019.5%20L16.0%2019.3%20L16.0%2019.0%20L16.0%2018.6%20L16.1%2018.0%20L16.1%2017.2%20L16.0%2016.5%20L15.8%2015.9%20L15.6%2015.2%20L15.3%2014.7%20L14.9%2014.1%20L14.6%2013.6%20L14.2%2013.2%20L13.8%2012.7%20L13.4%2012.3%20L13.0%2011.9%20L12.6%2011.5%20L12.2%2011.1%20L11.8%2010.7%20L11.4%2010.4%20L11.0%2010.0%20L10.7%209.6%20L10.3%209.3%20L10.0%208.9%20L9.8%208.5%20L9.5%208.1%20L9.3%207.7%20L9.2%207.3%20L9.0%206.9%20L9.0%206.4%20L8.9%205.9%20L8.9%205.4%20L9.0%204.8%20L9.2%204.2Z%22%20fill%3D%22url%28%23lgR%29%22/%3E%3Cpath%20d%3D%22M7.7%203.7%20L7.5%204.4%20L7.3%205.2%20L7.2%205.9%20L7.1%206.5%20L7.2%207.2%20L7.3%207.8%20L7.4%208.4%20L7.7%209.0%20L7.9%209.6%20L8.2%2010.1%20L8.5%2010.6%20L8.9%2011.1%20L9.3%2011.6%20L9.6%2012.0%20L10.0%2012.4%20L10.4%2012.9%20L10.8%2013.3%20L11.1%2013.7%20L11.4%2014.1%20L11.8%2014.5%20L12.0%2014.8%20L12.3%2015.2%20L12.5%2015.6%20L12.7%2016.0%20L12.8%2016.3%20L12.9%2016.7%20L13.0%2017.0%20L13.0%2017.4%20L13.0%2017.8%20L12.9%2018.3%20L12.8%2018.8%20L12.8%2019.4%20L12.8%2019.9%20L12.9%2020.5%20L13.0%2021.0%20L13.2%2021.5%20L13.4%2022.0%20L13.6%2022.4%20L13.9%2022.8%20L14.2%2023.2%20L14.5%2023.6%20L14.9%2023.9%20L15.2%2024.2%20L15.6%2024.5%20L15.9%2024.8%20L16.3%2025.1%20L16.7%2025.4%20L17.1%2025.7%20L17.4%2025.9%20L17.8%2026.2%20L18.1%2026.4%20L18.5%2026.7%20L18.8%2026.9%20L19.2%2027.2%20L19.5%2027.4%20L19.8%2027.7%20L20.0%2027.9%20L20.3%2028.1%20L20.5%2028.4%20L20.8%2028.7%20L20.5%2027.4%20L20.5%2027.6%20L20.4%2027.7%20L20.4%2027.9%20L20.4%2028.0%20L20.3%2028.1%20L20.3%2028.3%20L20.2%2028.5%20L20.1%2028.7%20L20.0%2028.9%20L19.8%2029.1%20L19.7%2029.4%20L19.5%2029.7%20L19.4%2030.0%20L19.2%2030.3%20L19.0%2030.7%20L18.8%2031.0%20L18.6%2031.5%20L18.4%2031.9%20L18.2%2032.4%20L18.1%2032.9%20L17.9%2033.4%20L17.8%2034.0%20L17.7%2034.6%20L17.7%2035.3%20L17.7%2036.0%20L17.8%2036.7%20L17.9%2037.4%20L18.1%2038.1%20L18.3%2038.7%20L18.6%2039.3%20L18.8%2039.8%20L19.0%2040.3%20L19.3%2040.7%20L19.6%2041.2%20L19.9%2041.6%20L20.2%2041.9%20L20.5%2042.3%20L20.8%2042.6%20L21.1%2042.9%20L21.3%2043.1%20L21.6%2043.4%20L21.8%2043.6%20L22.1%2043.8%20L22.3%2044.1%20L22.5%2044.3%20L22.7%2044.5%20L22.8%2044.6%20L23.0%2044.8%20L23.1%2045.0%20L23.2%2045.2%20L23.3%2045.3%20L23.4%2045.5%20L23.5%2045.7%20L23.6%2045.8%20L23.7%2046.0%20L23.8%2046.2%20L23.8%2046.4%20L23.9%2046.6%20L23.9%2046.8%20L24.0%2047.2%20L33.1%2044.7%20L32.9%2044.1%20L32.7%2043.5%20L32.4%2042.9%20L32.1%2042.3%20L31.8%2041.7%20L31.5%2041.2%20L31.2%2040.7%20L30.8%2040.2%20L30.5%2039.8%20L30.1%2039.4%20L29.8%2039.0%20L29.4%2038.6%20L29.1%2038.3%20L28.7%2038.0%20L28.4%2037.8%20L28.1%2037.5%20L27.8%2037.3%20L27.5%2037.1%20L27.3%2036.9%20L27.1%2036.7%20L26.9%2036.5%20L26.7%2036.4%20L26.5%2036.3%20L26.4%2036.2%20L26.3%2036.1%20L26.2%2036.0%20L26.1%2035.9%20L26.1%2035.9%20L26.0%2035.9%20L25.9%2035.8%20L25.8%2035.6%20L25.8%2035.5%20L25.7%2035.4%20L25.7%2035.3%20L25.7%2035.3%20L25.6%2035.2%20L25.6%2035.2%20L25.6%2035.1%20L25.6%2035.0%20L25.6%2034.9%20L25.6%2034.7%20L25.7%2034.5%20L25.8%2034.3%20L25.8%2034.1%20L25.9%2033.8%20L26.0%2033.5%20L26.2%2033.2%20L26.3%2032.9%20L26.5%2032.5%20L26.6%2032.1%20L26.8%2031.7%20L26.9%2031.3%20L27.1%2030.8%20L27.2%2030.3%20L27.3%2029.8%20L27.4%2029.2%20L27.5%2028.7%20L27.5%2028.1%20L27.5%2027.4%20L27.4%2026.9%20L27.0%2028.7%20L27.3%2028.4%20L27.5%2028.2%20L27.8%2027.9%20L28.1%2027.7%20L28.4%2027.4%20L28.7%2027.2%20L29.0%2026.9%20L29.4%2026.7%20L29.8%2026.5%20L30.2%2026.2%20L30.6%2025.9%20L31.0%2025.7%20L31.4%2025.4%20L31.8%2025.1%20L32.2%2024.9%20L32.5%2024.6%20L32.9%2024.3%20L33.3%2023.9%20L33.7%2023.6%20L34.0%2023.2%20L34.3%2022.8%20L34.6%2022.4%20L34.9%2022.0%20L35.1%2021.5%20L35.3%2021.0%20L35.4%2020.5%20L35.5%2019.9%20L35.5%2019.3%20L35.5%2018.8%20L35.4%2018.3%20L35.3%2017.8%20L35.3%2017.4%20L35.4%2017.1%20L35.4%2016.7%20L35.5%2016.4%20L35.7%2016.1%20L35.8%2015.8%20L36.1%2015.4%20L36.3%2015.1%20L36.6%2014.8%20L37.0%2014.4%20L37.3%2014.1%20L37.7%2013.7%20L38.1%2013.4%20L38.5%2013.0%20L38.9%2012.6%20L39.3%2012.3%20L39.7%2011.9%20L40.1%2011.5%20L40.4%2011.0%20L40.7%2010.6%20L41.0%2010.1%20L41.3%209.6%20L41.5%209.0%20L41.6%208.4%20L41.7%207.8%20L41.6%207.2%20L41.5%206.6%20L41.3%205.9%20L41.1%205.3%20L39.8%205.7%20L40.0%206.3%20L40.1%206.8%20L40.1%207.3%20L40.0%207.7%20L39.9%208.1%20L39.8%208.4%20L39.6%208.8%20L39.4%209.1%20L39.2%209.4%20L38.9%209.7%20L38.6%2010.0%20L38.2%2010.3%20L37.9%2010.7%20L37.5%2011.0%20L37.1%2011.3%20L36.6%2011.6%20L36.2%2011.9%20L35.7%2012.2%20L35.3%2012.6%20L34.9%2013.0%20L34.5%2013.4%20L34.1%2013.8%20L33.7%2014.2%20L33.3%2014.8%20L33.0%2015.3%20L32.8%2015.9%20L32.6%2016.5%20L32.5%2017.2%20L32.4%2018.0%20L32.5%2018.6%20L32.5%2019.0%20L32.5%2019.3%20L32.5%2019.5%20L32.4%2019.7%20L32.3%2019.9%20L32.2%2020.1%20L32.1%2020.3%20L31.9%2020.5%20L31.8%2020.7%20L31.6%2020.9%20L31.3%2021.1%20L31.1%2021.3%20L30.8%2021.5%20L30.5%2021.7%20L30.1%2021.9%20L29.8%2022.1%20L29.4%2022.3%20L29.0%2022.5%20L28.6%2022.7%20L28.2%2022.9%20L27.8%2023.2%20L27.4%2023.4%20L27.0%2023.6%20L26.5%2023.9%20L26.1%2024.1%20L25.7%2024.4%20L25.3%2024.7%20L24.8%2025.0%20L24.4%2025.3%20L24.1%2025.7%20L24.0%2025.6%20L23.9%2025.6%20L23.6%2025.3%20L23.2%2024.9%20L22.8%2024.6%20L22.4%2024.3%20L22.0%2024.0%20L21.5%2023.7%20L21.1%2023.5%20L20.7%2023.2%20L20.3%2023.0%20L19.9%2022.8%20L19.6%2022.6%20L19.2%2022.4%20L18.8%2022.1%20L18.5%2021.9%20L18.2%2021.7%20L17.9%2021.5%20L17.6%2021.4%20L17.3%2021.2%20L17.1%2021.0%20L16.9%2020.8%20L16.7%2020.6%20L16.5%2020.4%20L16.4%2020.3%20L16.3%2020.1%20L16.2%2019.9%20L16.1%2019.7%20L16.1%2019.5%20L16.0%2019.3%20L16.0%2019.0%20L16.0%2018.6%20L16.1%2018.0%20L16.1%2017.2%20L16.0%2016.5%20L15.8%2015.9%20L15.6%2015.2%20L15.3%2014.7%20L14.9%2014.1%20L14.6%2013.6%20L14.2%2013.2%20L13.8%2012.7%20L13.4%2012.3%20L13.0%2011.9%20L12.6%2011.5%20L12.2%2011.1%20L11.8%2010.7%20L11.4%2010.4%20L11.0%2010.0%20L10.7%209.6%20L10.3%209.3%20L10.0%208.9%20L9.8%208.5%20L9.5%208.1%20L9.3%207.7%20L9.2%207.3%20L9.0%206.9%20L9.0%206.4%20L8.9%205.9%20L8.9%205.4%20L9.0%204.8%20L9.2%204.2Z%22%20fill%3D%22url%28%23lgS%29%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%22.75%22%20stroke-opacity%3D%22.6%22%3E%3Cpath%20d%3D%22M7.6%205.9%20L7.6%206.5%20L7.7%207.0%20L7.8%207.6%20L7.9%208.1%20L8.1%208.6%20L8.4%209.0%20L8.7%209.5%20L9.0%209.9%20L9.3%2010.4%20L9.7%2010.8%20L10.1%2011.2%20L10.4%2011.6%20L10.8%2012.0%20L11.2%2012.4%20L11.6%2012.8%20L12.0%2013.2%20L12.3%2013.6%20L12.7%2014.0%20L13.0%2014.4%20L13.3%2014.9%20L13.5%2015.3%20L13.7%2015.8%20L13.9%2016.3%20L14.0%2016.8%20L14.1%2017.3%20L14.1%2017.9%20L14.0%2018.5%20L14.0%2018.9%20L13.9%2019.3%20L14.0%2019.7%20L14.0%2020.1%20L14.1%2020.4%20L14.3%2020.8%20L14.4%2021.1%20L14.6%2021.4%20L14.9%2021.7%20L15.1%2022.0%20L15.4%2022.3%20L15.6%2022.5%20L16.0%2022.8%20L16.3%2023.0%22/%3E%3Cpath%20d%3D%22M40.5%207.2%20L40.5%207.8%20L40.4%208.3%20L40.3%208.7%20L40.1%209.2%20L39.9%209.6%20L39.6%2010.0%20L39.3%2010.4%20L39.0%2010.8%20L38.6%2011.1%20L38.2%2011.5%20L37.8%2011.8%20L37.4%2012.1%20L37.0%2012.5%20L36.6%2012.8%20L36.2%2013.2%20L35.8%2013.5%20L35.4%2013.9%20L35.0%2014.2%20L34.7%2014.6%20L34.4%2015.0%20L34.1%2015.4%20L33.9%2015.9%20L33.7%2016.3%20L33.6%2016.8%20L33.5%2017.3%20L33.5%2017.9%20L33.6%2018.5%20L33.7%2018.9%20L33.7%2019.3%20L33.6%2019.7%20L33.6%2020.1%20L33.5%2020.5%20L33.3%2020.8%20L33.1%2021.1%20L32.9%2021.4%20L32.7%2021.8%20L32.4%2022.0%20L32.1%2022.3%20L31.8%2022.6%20L31.5%2022.9%20L31.2%2023.1%22/%3E%3Cpath%20d%3D%22M22.3%2029.3%20L22.2%2029.6%20L22.1%2030.0%20L22.0%2030.3%20L21.8%2030.6%20L21.7%2031.0%20L21.5%2031.3%20L21.4%2031.6%20L21.2%2031.9%20L21.1%2032.2%20L20.9%2032.6%20L20.8%2032.9%20L20.7%2033.2%20L20.5%2033.5%20L20.5%2033.9%20L20.4%2034.2%20L20.3%2034.6%20L20.3%2034.9%20L20.3%2035.3%20L20.3%2035.6%20L20.3%2036.0%20L20.4%2036.4%20L20.5%2036.8%20L20.7%2037.2%20L20.9%2037.6%20L21.0%2037.8%20L21.1%2038.1%20L21.3%2038.3%20L21.5%2038.6%20L21.7%2038.8%20L21.9%2039.0%20L22.1%2039.3%20L22.3%2039.5%20L22.6%2039.7%20L22.8%2039.9%20L23.0%2040.1%20L23.3%2040.3%20L23.5%2040.6%20L23.8%2040.8%22/%3E%3C/g%3E%3C/g%3E%3Crect%20x%3D%221.5%22%20y%3D%221.5%22%20width%3D%2245%22%20height%3D%2245%22%20rx%3D%2213.5%22%20fill%3D%22none%22%20stroke%3D%22%235eead4%22%20stroke-opacity%3D%22.35%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* Paleta morska: głębia oceanu, turkus, akwamaryna, błękit */
+:root{
+  --abyss:#031421; --deep:#062a40; --sea:#0b4a66; --teal:#14b8a6; --aqua:#5eead4; --cyan:#22d3ee; --blue:#3b82f6;
+  --water:#06b6d4; --land:#22c55e; --portage:#f97316; --import:#c084fc; --danger:#fb7185;
+  --ink:#effbff; --ink2:#a5c8d6; --ink3:#6f97a8;
+  --panel:linear-gradient(165deg,rgba(11,66,92,.82),rgba(5,32,50,.88) 55%,rgba(3,20,33,.92));
+  --rim:linear-gradient(135deg,rgba(94,234,212,.6),rgba(34,211,238,.1) 40%,rgba(59,130,246,.5));
+  --grad:linear-gradient(120deg,#2dd4bf,#22d3ee 50%,#3b82f6);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --peek:180px;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--abyss);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-family:Sora,Manrope,sans-serif;font-weight:600;letter-spacing:-.3px}
+/* szkło z gradientową ramką */
+.glass{background:var(--panel);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 18px 40px rgba(2,12,22,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#map{position:fixed;inset:0;background:#cfe3ea}
+.leaflet-container{font:inherit;background:#cfe3ea}
+.leaflet-control-attribution{background:rgba(3,20,33,.65)!important;color:var(--ink2)!important;border-radius:10px 0 0 0;font-size:10px}
+.leaflet-control-attribution a{color:var(--aqua)!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:linear-gradient(165deg,#0b425c,#05202f);color:var(--ink);box-shadow:0 14px 34px rgba(2,12,22,.5)}
+.leaflet-popup-content-wrapper{border-radius:18px;border:1px solid rgba(94,234,212,.3)}
+.leaflet-popup-content{margin:14px 16px;font-size:14px}
+.leaflet-popup-content a{color:var(--aqua)}
+.leaflet-container a.leaflet-popup-close-button{color:var(--ink2);top:6px;right:6px}
+.pf-pending{stroke-dasharray:6 12;animation:dash .7s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<style>
+#top{position:fixed;z-index:1000;top:calc(10px + var(--sat));left:10px;right:10px;display:flex;align-items:center;gap:8px;pointer-events:none}
+#top>*{pointer-events:auto}
+#brand{position:relative;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 6px;border-radius:26px}
+#brand .logo{width:40px;height:40px;flex:none;filter:drop-shadow(0 4px 10px rgba(34,211,238,.35))}
+#brand b{display:block;font:700 17px/1.05 Sora,sans-serif;letter-spacing:-.4px}
+#brand small{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#status{position:relative;height:34px;padding:0 14px;border-radius:17px;font-size:12px;font-weight:700;color:var(--aqua);display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .2s}
+#status.show{opacity:1}
+#status::after{content:"";order:-1;width:12px;height:12px;border-radius:50%;border:2px solid var(--aqua);border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spacer{flex:1}
+.round{position:relative;width:52px;height:52px;border-radius:26px;display:grid;place-items:center;flex:none}
+#newRoute{position:relative;overflow:hidden;height:52px;padding:0 20px;border-radius:26px;background:var(--grad);color:#03202f;font:700 14px Sora,sans-serif;box-shadow:0 10px 26px rgba(34,211,238,.4),inset 0 1px 0 rgba(255,255,255,.5);white-space:nowrap;flex:none}
+#newRoute::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 5s ease-in-out infinite}
+@keyframes sheen{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+#newRoute.confirm{background:linear-gradient(120deg,#fb7185,#e11d48);color:#fff;box-shadow:0 10px 26px rgba(225,29,72,.4)}
+@media (max-width:480px){#brand>div{display:none}#brand{padding:0 6px}#newRoute{padding:0 16px}}
+</style>
+<header id="top">
+  <div id="brand" class="glass">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgR" gradientUnits="userSpaceOnUse" x1="7" y1="14" x2="40" y2="34"><stop offset="0" stop-color="#99f6e4"/><stop offset=".32" stop-color="#2dd4bf"/><stop offset=".6" stop-color="#22d3ee"/><stop offset="1" stop-color="#3b82f6"/></linearGradient><linearGradient id="lgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="lgB" cx=".25" cy=".15" r="1.1"><stop offset="0" stop-color="#0f5470"/><stop offset=".6" stop-color="#082a40"/><stop offset="1" stop-color="#04131f"/></radialGradient><clipPath id="lgC"><rect x="1" y="1" width="46" height="46" rx="14"/></clipPath></defs><rect x="1" y="1" width="46" height="46" rx="14" fill="url(#lgB)"/><g clip-path="url(#lgC)"><path d="M7.7 3.7 L7.5 4.4 L7.3 5.2 L7.2 5.9 L7.1 6.5 L7.2 7.2 L7.3 7.8 L7.4 8.4 L7.7 9.0 L7.9 9.6 L8.2 10.1 L8.5 10.6 L8.9 11.1 L9.3 11.6 L9.6 12.0 L10.0 12.4 L10.4 12.9 L10.8 13.3 L11.1 13.7 L11.4 14.1 L11.8 14.5 L12.0 14.8 L12.3 15.2 L12.5 15.6 L12.7 16.0 L12.8 16.3 L12.9 16.7 L13.0 17.0 L13.0 17.4 L13.0 17.8 L12.9 18.3 L12.8 18.8 L12.8 19.4 L12.8 19.9 L12.9 20.5 L13.0 21.0 L13.2 21.5 L13.4 22.0 L13.6 22.4 L13.9 22.8 L14.2 23.2 L14.5 23.6 L14.9 23.9 L15.2 24.2 L15.6 24.5 L15.9 24.8 L16.3 25.1 L16.7 25.4 L17.1 25.7 L17.4 25.9 L17.8 26.2 L18.1 26.4 L18.5 26.7 L18.8 26.9 L19.2 27.2 L19.5 27.4 L19.8 27.7 L20.0 27.9 L20.3 28.1 L20.5 28.4 L20.8 28.7 L20.5 27.4 L20.5 27.6 L20.4 27.7 L20.4 27.9 L20.4 28.0 L20.3 28.1 L20.3 28.3 L20.2 28.5 L20.1 28.7 L20.0 28.9 L19.8 29.1 L19.7 29.4 L19.5 29.7 L19.4 30.0 L19.2 30.3 L19.0 30.7 L18.8 31.0 L18.6 31.5 L18.4 31.9 L18.2 32.4 L18.1 32.9 L17.9 33.4 L17.8 34.0 L17.7 34.6 L17.7 35.3 L17.7 36.0 L17.8 36.7 L17.9 37.4 L18.1 38.1 L18.3 38.7 L18.6 39.3 L18.8 39.8 L19.0 40.3 L19.3 40.7 L19.6 41.2 L19.9 41.6 L20.2 41.9 L20.5 42.3 L20.8 42.6 L21.1 42.9 L21.3 43.1 L21.6 43.4 L21.8 43.6 L22.1 43.8 L22.3 44.1 L22.5 44.3 L22.7 44.5 L22.8 44.6 L23.0 44.8 L23.1 45.0 L23.2 45.2 L23.3 45.3 L23.4 45.5 L23.5 45.7 L23.6 45.8 L23.7 46.0 L23.8 46.2 L23.8 46.4 L23.9 46.6 L23.9 46.8 L24.0 47.2 L33.1 44.7 L32.9 44.1 L32.7 43.5 L32.4 42.9 L32.1 42.3 L31.8 41.7 L31.5 41.2 L31.2 40.7 L30.8 40.2 L30.5 39.8 L30.1 39.4 L29.8 39.0 L29.4 38.6 L29.1 38.3 L28.7 38.0 L28.4 37.8 L28.1 37.5 L27.8 37.3 L27.5 37.1 L27.3 36.9 L27.1 36.7 L26.9 36.5 L26.7 36.4 L26.5 36.3 L26.4 36.2 L26.3 36.1 L26.2 36.0 L26.1 35.9 L26.1 35.9 L26.0 35.9 L25.9 35.8 L25.8 35.6 L25.8 35.5 L25.7 35.4 L25.7 35.3 L25.7 35.3 L25.6 35.2 L25.6 35.2 L25.6 35.1 L25.6 35.0 L25.6 34.9 L25.6 34.7 L25.7 34.5 L25.8 34.3 L25.8 34.1 L25.9 33.8 L26.0 33.5 L26.2 33.2 L26.3 32.9 L26.5 32.5 L26.6 32.1 L26.8 31.7 L26.9 31.3 L27.1 30.8 L27.2 30.3 L27.3 29.8 L27.4 29.2 L27.5 28.7 L27.5 28.1 L27.5 27.4 L27.4 26.9 L27.0 28.7 L27.3 28.4 L27.5 28.2 L27.8 27.9 L28.1 27.7 L28.4 27.4 L28.7 27.2 L29.0 26.9 L29.4 26.7 L29.8 26.5 L30.2 26.2 L30.6 25.9 L31.0 25.7 L31.4 25.4 L31.8 25.1 L32.2 24.9 L32.5 24.6 L32.9 24.3 L33.3 23.9 L33.7 23.6 L34.0 23.2 L34.3 22.8 L34.6 22.4 L34.9 22.0 L35.1 21.5 L35.3 21.0 L35.4 20.5 L35.5 19.9 L35.5 19.3 L35.5 18.8 L35.4 18.3 L35.3 17.8 L35.3 17.4 L35.4 17.1 L35.4 16.7 L35.5 16.4 L35.7 16.1 L35.8 15.8 L36.1 15.4 L36.3 15.1 L36.6 14.8 L37.0 14.4 L37.3 14.1 L37.7 13.7 L38.1 13.4 L38.5 13.0 L38.9 12.6 L39.3 12.3 L39.7 11.9 L40.1 11.5 L40.4 11.0 L40.7 10.6 L41.0 10.1 L41.3 9.6 L41.5 9.0 L41.6 8.4 L41.7 7.8 L41.6 7.2 L41.5 6.6 L41.3 5.9 L41.1 5.3 L39.8 5.7 L40.0 6.3 L40.1 6.8 L40.1 7.3 L40.0 7.7 L39.9 8.1 L39.8 8.4 L39.6 8.8 L39.4 9.1 L39.2 9.4 L38.9 9.7 L38.6 10.0 L38.2 10.3 L37.9 10.7 L37.5 11.0 L37.1 11.3 L36.6 11.6 L36.2 11.9 L35.7 12.2 L35.3 12.6 L34.9 13.0 L34.5 13.4 L34.1 13.8 L33.7 14.2 L33.3 14.8 L33.0 15.3 L32.8 15.9 L32.6 16.5 L32.5 17.2 L32.4 18.0 L32.5 18.6 L32.5 19.0 L32.5 19.3 L32.5 19.5 L32.4 19.7 L32.3 19.9 L32.2 20.1 L32.1 20.3 L31.9 20.5 L31.8 20.7 L31.6 20.9 L31.3 21.1 L31.1 21.3 L30.8 21.5 L30.5 21.7 L30.1 21.9 L29.8 22.1 L29.4 22.3 L29.0 22.5 L28.6 22.7 L28.2 22.9 L27.8 23.2 L27.4 23.4 L27.0 23.6 L26.5 23.9 L26.1 24.1 L25.7 24.4 L25.3 24.7 L24.8 25.0 L24.4 25.3 L24.1 25.7 L24.0 25.6 L23.9 25.6 L23.6 25.3 L23.2 24.9 L22.8 24.6 L22.4 24.3 L22.0 24.0 L21.5 23.7 L21.1 23.5 L20.7 23.2 L20.3 23.0 L19.9 22.8 L19.6 22.6 L19.2 22.4 L18.8 22.1 L18.5 21.9 L18.2 21.7 L17.9 21.5 L17.6 21.4 L17.3 21.2 L17.1 21.0 L16.9 20.8 L16.7 20.6 L16.5 20.4 L16.4 20.3 L16.3 20.1 L16.2 19.9 L16.1 19.7 L16.1 19.5 L16.0 19.3 L16.0 19.0 L16.0 18.6 L16.1 18.0 L16.1 17.2 L16.0 16.5 L15.8 15.9 L15.6 15.2 L15.3 14.7 L14.9 14.1 L14.6 13.6 L14.2 13.2 L13.8 12.7 L13.4 12.3 L13.0 11.9 L12.6 11.5 L12.2 11.1 L11.8 10.7 L11.4 10.4 L11.0 10.0 L10.7 9.6 L10.3 9.3 L10.0 8.9 L9.8 8.5 L9.5 8.1 L9.3 7.7 L9.2 7.3 L9.0 6.9 L9.0 6.4 L8.9 5.9 L8.9 5.4 L9.0 4.8 L9.2 4.2Z" fill="url(#lgR)"/><path d="M7.7 3.7 L7.5 4.4 L7.3 5.2 L7.2 5.9 L7.1 6.5 L7.2 7.2 L7.3 7.8 L7.4 8.4 L7.7 9.0 L7.9 9.6 L8.2 10.1 L8.5 10.6 L8.9 11.1 L9.3 11.6 L9.6 12.0 L10.0 12.4 L10.4 12.9 L10.8 13.3 L11.1 13.7 L11.4 14.1 L11.8 14.5 L12.0 14.8 L12.3 15.2 L12.5 15.6 L12.7 16.0 L12.8 16.3 L12.9 16.7 L13.0 17.0 L13.0 17.4 L13.0 17.8 L12.9 18.3 L12.8 18.8 L12.8 19.4 L12.8 19.9 L12.9 20.5 L13.0 21.0 L13.2 21.5 L13.4 22.0 L13.6 22.4 L13.9 22.8 L14.2 23.2 L14.5 23.6 L14.9 23.9 L15.2 24.2 L15.6 24.5 L15.9 24.8 L16.3 25.1 L16.7 25.4 L17.1 25.7 L17.4 25.9 L17.8 26.2 L18.1 26.4 L18.5 26.7 L18.8 26.9 L19.2 27.2 L19.5 27.4 L19.8 27.7 L20.0 27.9 L20.3 28.1 L20.5 28.4 L20.8 28.7 L20.5 27.4 L20.5 27.6 L20.4 27.7 L20.4 27.9 L20.4 28.0 L20.3 28.1 L20.3 28.3 L20.2 28.5 L20.1 28.7 L20.0 28.9 L19.8 29.1 L19.7 29.4 L19.5 29.7 L19.4 30.0 L19.2 30.3 L19.0 30.7 L18.8 31.0 L18.6 31.5 L18.4 31.9 L18.2 32.4 L18.1 32.9 L17.9 33.4 L17.8 34.0 L17.7 34.6 L17.7 35.3 L17.7 36.0 L17.8 36.7 L17.9 37.4 L18.1 38.1 L18.3 38.7 L18.6 39.3 L18.8 39.8 L19.0 40.3 L19.3 40.7 L19.6 41.2 L19.9 41.6 L20.2 41.9 L20.5 42.3 L20.8 42.6 L21.1 42.9 L21.3 43.1 L21.6 43.4 L21.8 43.6 L22.1 43.8 L22.3 44.1 L22.5 44.3 L22.7 44.5 L22.8 44.6 L23.0 44.8 L23.1 45.0 L23.2 45.2 L23.3 45.3 L23.4 45.5 L23.5 45.7 L23.6 45.8 L23.7 46.0 L23.8 46.2 L23.8 46.4 L23.9 46.6 L23.9 46.8 L24.0 47.2 L33.1 44.7 L32.9 44.1 L32.7 43.5 L32.4 42.9 L32.1 42.3 L31.8 41.7 L31.5 41.2 L31.2 40.7 L30.8 40.2 L30.5 39.8 L30.1 39.4 L29.8 39.0 L29.4 38.6 L29.1 38.3 L28.7 38.0 L28.4 37.8 L28.1 37.5 L27.8 37.3 L27.5 37.1 L27.3 36.9 L27.1 36.7 L26.9 36.5 L26.7 36.4 L26.5 36.3 L26.4 36.2 L26.3 36.1 L26.2 36.0 L26.1 35.9 L26.1 35.9 L26.0 35.9 L25.9 35.8 L25.8 35.6 L25.8 35.5 L25.7 35.4 L25.7 35.3 L25.7 35.3 L25.6 35.2 L25.6 35.2 L25.6 35.1 L25.6 35.0 L25.6 34.9 L25.6 34.7 L25.7 34.5 L25.8 34.3 L25.8 34.1 L25.9 33.8 L26.0 33.5 L26.2 33.2 L26.3 32.9 L26.5 32.5 L26.6 32.1 L26.8 31.7 L26.9 31.3 L27.1 30.8 L27.2 30.3 L27.3 29.8 L27.4 29.2 L27.5 28.7 L27.5 28.1 L27.5 27.4 L27.4 26.9 L27.0 28.7 L27.3 28.4 L27.5 28.2 L27.8 27.9 L28.1 27.7 L28.4 27.4 L28.7 27.2 L29.0 26.9 L29.4 26.7 L29.8 26.5 L30.2 26.2 L30.6 25.9 L31.0 25.7 L31.4 25.4 L31.8 25.1 L32.2 24.9 L32.5 24.6 L32.9 24.3 L33.3 23.9 L33.7 23.6 L34.0 23.2 L34.3 22.8 L34.6 22.4 L34.9 22.0 L35.1 21.5 L35.3 21.0 L35.4 20.5 L35.5 19.9 L35.5 19.3 L35.5 18.8 L35.4 18.3 L35.3 17.8 L35.3 17.4 L35.4 17.1 L35.4 16.7 L35.5 16.4 L35.7 16.1 L35.8 15.8 L36.1 15.4 L36.3 15.1 L36.6 14.8 L37.0 14.4 L37.3 14.1 L37.7 13.7 L38.1 13.4 L38.5 13.0 L38.9 12.6 L39.3 12.3 L39.7 11.9 L40.1 11.5 L40.4 11.0 L40.7 10.6 L41.0 10.1 L41.3 9.6 L41.5 9.0 L41.6 8.4 L41.7 7.8 L41.6 7.2 L41.5 6.6 L41.3 5.9 L41.1 5.3 L39.8 5.7 L40.0 6.3 L40.1 6.8 L40.1 7.3 L40.0 7.7 L39.9 8.1 L39.8 8.4 L39.6 8.8 L39.4 9.1 L39.2 9.4 L38.9 9.7 L38.6 10.0 L38.2 10.3 L37.9 10.7 L37.5 11.0 L37.1 11.3 L36.6 11.6 L36.2 11.9 L35.7 12.2 L35.3 12.6 L34.9 13.0 L34.5 13.4 L34.1 13.8 L33.7 14.2 L33.3 14.8 L33.0 15.3 L32.8 15.9 L32.6 16.5 L32.5 17.2 L32.4 18.0 L32.5 18.6 L32.5 19.0 L32.5 19.3 L32.5 19.5 L32.4 19.7 L32.3 19.9 L32.2 20.1 L32.1 20.3 L31.9 20.5 L31.8 20.7 L31.6 20.9 L31.3 21.1 L31.1 21.3 L30.8 21.5 L30.5 21.7 L30.1 21.9 L29.8 22.1 L29.4 22.3 L29.0 22.5 L28.6 22.7 L28.2 22.9 L27.8 23.2 L27.4 23.4 L27.0 23.6 L26.5 23.9 L26.1 24.1 L25.7 24.4 L25.3 24.7 L24.8 25.0 L24.4 25.3 L24.1 25.7 L24.0 25.6 L23.9 25.6 L23.6 25.3 L23.2 24.9 L22.8 24.6 L22.4 24.3 L22.0 24.0 L21.5 23.7 L21.1 23.5 L20.7 23.2 L20.3 23.0 L19.9 22.8 L19.6 22.6 L19.2 22.4 L18.8 22.1 L18.5 21.9 L18.2 21.7 L17.9 21.5 L17.6 21.4 L17.3 21.2 L17.1 21.0 L16.9 20.8 L16.7 20.6 L16.5 20.4 L16.4 20.3 L16.3 20.1 L16.2 19.9 L16.1 19.7 L16.1 19.5 L16.0 19.3 L16.0 19.0 L16.0 18.6 L16.1 18.0 L16.1 17.2 L16.0 16.5 L15.8 15.9 L15.6 15.2 L15.3 14.7 L14.9 14.1 L14.6 13.6 L14.2 13.2 L13.8 12.7 L13.4 12.3 L13.0 11.9 L12.6 11.5 L12.2 11.1 L11.8 10.7 L11.4 10.4 L11.0 10.0 L10.7 9.6 L10.3 9.3 L10.0 8.9 L9.8 8.5 L9.5 8.1 L9.3 7.7 L9.2 7.3 L9.0 6.9 L9.0 6.4 L8.9 5.9 L8.9 5.4 L9.0 4.8 L9.2 4.2Z" fill="url(#lgS)"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-width=".75" stroke-opacity=".6"><path d="M7.6 5.9 L7.6 6.5 L7.7 7.0 L7.8 7.6 L7.9 8.1 L8.1 8.6 L8.4 9.0 L8.7 9.5 L9.0 9.9 L9.3 10.4 L9.7 10.8 L10.1 11.2 L10.4 11.6 L10.8 12.0 L11.2 12.4 L11.6 12.8 L12.0 13.2 L12.3 13.6 L12.7 14.0 L13.0 14.4 L13.3 14.9 L13.5 15.3 L13.7 15.8 L13.9 16.3 L14.0 16.8 L14.1 17.3 L14.1 17.9 L14.0 18.5 L14.0 18.9 L13.9 19.3 L14.0 19.7 L14.0 20.1 L14.1 20.4 L14.3 20.8 L14.4 21.1 L14.6 21.4 L14.9 21.7 L15.1 22.0 L15.4 22.3 L15.6 22.5 L16.0 22.8 L16.3 23.0"/><path d="M40.5 7.2 L40.5 7.8 L40.4 8.3 L40.3 8.7 L40.1 9.2 L39.9 9.6 L39.6 10.0 L39.3 10.4 L39.0 10.8 L38.6 11.1 L38.2 11.5 L37.8 11.8 L37.4 12.1 L37.0 12.5 L36.6 12.8 L36.2 13.2 L35.8 13.5 L35.4 13.9 L35.0 14.2 L34.7 14.6 L34.4 15.0 L34.1 15.4 L33.9 15.9 L33.7 16.3 L33.6 16.8 L33.5 17.3 L33.5 17.9 L33.6 18.5 L33.7 18.9 L33.7 19.3 L33.6 19.7 L33.6 20.1 L33.5 20.5 L33.3 20.8 L33.1 21.1 L32.9 21.4 L32.7 21.8 L32.4 22.0 L32.1 22.3 L31.8 22.6 L31.5 22.9 L31.2 23.1"/><path d="M22.3 29.3 L22.2 29.6 L22.1 30.0 L22.0 30.3 L21.8 30.6 L21.7 31.0 L21.5 31.3 L21.4 31.6 L21.2 31.9 L21.1 32.2 L20.9 32.6 L20.8 32.9 L20.7 33.2 L20.5 33.5 L20.5 33.9 L20.4 34.2 L20.3 34.6 L20.3 34.9 L20.3 35.3 L20.3 35.6 L20.3 36.0 L20.4 36.4 L20.5 36.8 L20.7 37.2 L20.9 37.6 L21.0 37.8 L21.1 38.1 L21.3 38.3 L21.5 38.6 L21.7 38.8 L21.9 39.0 L22.1 39.3 L22.3 39.5 L22.6 39.7 L22.8 39.9 L23.0 40.1 L23.3 40.3 L23.5 40.6 L23.8 40.8"/></g></g><rect x="1.5" y="1.5" width="45" height="45" rx="13.5" fill="none" stroke="#5eead4" stroke-opacity=".35"/></svg>
+    <div><small>TOMEK'S</small><b>Pathfinder</b></div>
+  </div>
+  <div id="status" class="glass">liczę...</div>
+  <div class="spacer"></div>
+  <button id="searchBtn" class="glass round" aria-label="Szukaj miejsca" title="Szukaj miejsca"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  <button id="newRoute">Nowa trasa</button>
+</header>
+
+<style>
+#tools{position:fixed;z-index:950;right:10px;top:calc(74px + var(--sat));display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:26px}
+#tools button{width:46px;height:46px;border-radius:22px;display:grid;place-items:center;color:var(--ink);transition:background .15s,color .15s}
+#tools button:hover{background:rgba(94,234,212,.12)}
+#tools button.on{color:#03202f;background:var(--grad);box-shadow:0 6px 16px rgba(34,211,238,.35)}
+#tools .zoom{display:none}
+@media (hover:hover){#tools .zoom{display:grid}}
+</style>
+<nav id="tools" class="glass" aria-label="Narzędzia mapy">
+  <button id="routesBtn" title="Moje trasy" aria-label="Moje trasy"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
+  <button id="layersBtn" title="Warstwy mapy" aria-label="Warstwy mapy"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+  <button id="gpsBtn" title="Moja pozycja" aria-label="Moja pozycja"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5V4M12 20v2.5M1.5 12H4M20 12h2.5"/></svg></button>
+  <button id="poiBtn" title="Jazy, śluzy, kempingi" aria-label="Punkty z OSM"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
+  <button id="gpxBtn" title="Wczytaj GPX" aria-label="Wczytaj GPX"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
+  <button id="fitBtn" title="Pokaż całą trasę" aria-label="Pokaż całą trasę"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="zoom" id="zIn" title="Przybliż" aria-label="Przybliż"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="zoom" id="zOut" title="Oddal" aria-label="Oddal"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+</nav>
+<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml" multiple hidden>
+
+<style>
+#layers{position:fixed;z-index:1050;right:72px;top:calc(74px + var(--sat));width:min(310px,calc(100vw - 92px));border-radius:24px;padding:16px;display:none}
+#layers.open{display:block}
+#layers h4{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--ink3)}
+#baseGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.base{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--ink2);text-align:center}
+.base i{display:block;height:56px;border-radius:14px;border:2px solid transparent;background:var(--sw);transition:transform .15s}
+.base:hover i{transform:translateY(-2px)}
+.base.on{color:var(--ink)}
+.base.on i{border-color:var(--aqua);box-shadow:0 0 0 4px rgba(94,234,212,.2)}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;font-size:14px;font-weight:600}
+.tog input{appearance:none;width:44px;height:26px;border-radius:13px;background:rgba(255,255,255,.14);position:relative;cursor:pointer;transition:background .15s}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.tog input:checked{background:var(--grad)}
+.tog input:checked::after{transform:translateX(18px)}
+</style>
+<div id="layers" class="glass" role="dialog" aria-label="Warstwy mapy">
+  <h4>MAPA BAZOWA</h4>
+  <div id="baseGrid"></div>
+  <h4>NAKŁADKI</h4>
+  <label class="tog">Szlaki piesze<input type="checkbox" id="ovHike"></label>
+  <label class="tog">Szlaki rowerowe<input type="checkbox" id="ovBike"></label>
+</div>
+
+<style>
+#searchBox{position:fixed;z-index:1100;left:10px;right:10px;top:calc(72px + var(--sat));max-width:520px;margin:0 auto;border-radius:24px;overflow:hidden;display:none}
+#searchBox.open{display:block}
+#searchBox input{width:100%;height:56px;border:0;padding:0 20px;background:transparent;color:var(--ink);font:600 16px Manrope,sans-serif;outline:none}
+#searchBox input::placeholder{color:var(--ink3)}
+#searchRes button{display:block;width:100%;text-align:left;padding:12px 20px;border-top:1px solid rgba(94,234,212,.12);font-size:14px;color:var(--ink2)}
+#searchRes button:hover,#searchRes button:focus{background:rgba(94,234,212,.1);color:var(--ink)}
+#searchRes .muted{padding:12px 20px;border-top:1px solid rgba(94,234,212,.12)}
+</style>
+<div id="searchBox" class="glass"><input id="searchIn" type="search" placeholder="Miejscowość, rzeka, szczyt..." autocomplete="off" aria-label="Szukaj miejsca"><div id="searchRes"></div></div>
+
+<style>
+#hint{position:fixed;z-index:900;left:50%;transform:translateX(-50%);bottom:calc(var(--peek) + 22px + var(--sab));padding:10px 18px;border-radius:22px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .25s}
+#toast{position:fixed;z-index:1200;left:50%;top:calc(76px + var(--sat));transform:translate(-50%,-14px);padding:13px 18px;border-radius:18px;font-size:13px;font-weight:600;max-width:min(92vw,460px);opacity:0;pointer-events:none;transition:.25s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:899px){#hint{left:12px;right:72px;transform:none;white-space:normal;text-align:center}}
+@media (min-width:900px){#hint{left:calc(50% + 200px);bottom:26px}}
+</style>
+<div id="hint" class="glass">Wybierz tryb i dotknij mapy, aby postawić start</div>
+<div id="toast" class="glass" role="status"></div>
+
+<style>
+/* znaczniki */
+.pin{display:grid;place-items:center;border-radius:50%;color:#fff;box-shadow:0 4px 12px rgba(3,20,33,.45)}
+.pin svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pin.start{width:36px;height:36px;background:linear-gradient(135deg,#5eead4,#0d9488);border:3px solid #fff}
+.pin.end{width:36px;height:36px;background:linear-gradient(135deg,#0b4a66,#031421);border:3px solid #fff;box-shadow:0 0 0 4px rgba(34,211,238,.35),0 4px 12px rgba(3,20,33,.45)}
+.pin.mid{width:18px;height:18px;background:#fff;border:4px solid var(--c)}
+.poi{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;color:#fff;font:700 12px Sora,sans-serif;border:2px solid #fff;box-shadow:0 2px 8px rgba(3,20,33,.4)}
+.me{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#2563eb);border:3px solid #fff;box-shadow:0 0 0 8px rgba(34,211,238,.25);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 15px rgba(34,211,238,.06)}}
+.pmenu b{display:block;font:700 15px Sora,sans-serif;margin-bottom:8px}
+.pmenu .row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pmenu button{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px;font-weight:700}
+.pmenu button.sel{background:rgba(94,234,212,.2);box-shadow:inset 0 0 0 2px var(--aqua)}
+.pmenu button.del{background:rgba(251,113,133,.16);color:#fecdd3}
+.muted{color:var(--ink2);font-size:13px}
+.leaflet-tooltip.mktip{background:#062a3c;color:var(--ink);border:1px solid rgba(94,234,212,.35);border-radius:10px;font:700 12px Manrope,sans-serif;padding:4px 9px;box-shadow:0 6px 16px rgba(2,12,22,.45)}
+.leaflet-tooltip-top.mktip::before{border-top-color:#062a3c}
+.mk{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--c);border:2.5px solid #fff;box-shadow:0 5px 14px rgba(3,20,33,.5);display:grid;place-items:center}
+.mk svg{transform:rotate(45deg);width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mkform{min-width:244px}
+.mkform .km{display:block;color:var(--ink2);font-size:12px;font-weight:700;margin:-4px 0 8px}
+.mkgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.pmenu .mkgrid button{display:flex;align-items:center;gap:7px;padding:7px 9px;text-align:left;font-size:12.5px}
+.mkgrid i{width:22px;height:22px;border-radius:8px;background:var(--c);display:grid;place-items:center;flex:none}
+.mkgrid i svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.mkform input,.mkform textarea{width:100%;display:block;margin:0 0 8px;padding:9px 11px;border-radius:12px;border:0;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(125,211,252,.18);color:var(--ink);font:600 13.5px Manrope,sans-serif;resize:vertical}
+.mkform textarea{min-height:54px}
+.mkform input:focus,.mkform textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--aqua)}
+.pmenu button.pri{background:var(--grad);color:#03202f}
+.pmenu button.warn{background:linear-gradient(120deg,#fb7185,#e11d48);color:#fff}
+.mkrow{cursor:pointer;border-radius:14px}
+.mkrow:hover{background:rgba(255,255,255,.04)}
+.tl .dot.pin2 svg{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tl small.note{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stages{margin-top:10px}
+.stage{display:flex;align-items:baseline;gap:10px;padding:7px 2px}
+.stage + .stage{border-top:1px solid rgba(125,211,252,.1)}
+.stage b{font:700 13px Sora,sans-serif;color:#c4b5fd;flex:none;width:58px}
+.stage span{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage .r{flex:none;text-align:right;font-size:14px}
+.stage .r small{display:block;color:var(--ink2);font-size:11.5px;font-family:Manrope,sans-serif}
+</style>
+
+<style>
+#sheet{position:fixed;z-index:1000;left:8px;right:8px;bottom:calc(8px + var(--sab));border-radius:30px;max-height:74vh;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:hidden;
+  background:radial-gradient(120% 55% at 0% 0%,rgba(45,212,191,.24),transparent 60%),radial-gradient(90% 50% at 100% 100%,rgba(59,130,246,.2),transparent 60%),var(--panel)}
+#sheet.closed{transform:translateY(calc(100% - var(--peek)))}
+#handle{display:block;width:100%;padding:10px 0 4px}
+#handle::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--grad);opacity:.7;margin:0 auto}
+#routeTitle{flex:none;display:none;padding:2px 22px 0;font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--aqua);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#routeTitle.on{display:block}
+#head{display:flex;align-items:flex-end;gap:18px;padding:4px 22px 10px;width:100%;text-align:left}
+#head .km{font-size:48px;line-height:.9;font-weight:700;background:linear-gradient(120deg,#99f6e4,#22d3ee 55%,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+#head .u{font-size:16px;color:var(--ink2);margin-left:5px;font-weight:700}
+#head .col{display:flex;flex-direction:column;gap:4px}
+#head .t{font-size:24px;line-height:1;color:var(--ink)}
+#head .lbl{font-size:10px;font-weight:800;color:var(--ink3);letter-spacing:1.2px}
+#elevChips{display:flex;gap:10px;margin-left:auto;font-size:14px;color:var(--ink2)}
+#elevChips span{display:flex;align-items:center;gap:3px}
+#elevChips svg{width:14px;height:14px;color:var(--aqua)}
+.wave{height:20px;margin:-4px 0 6px;opacity:.6;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='20'%20viewBox='0%200%20120%2020'%3E%3Cpath%20d='M0%209%20Q15%204%2030%209%20T60%209%20T90%209%20T120%209'%20fill='none'%20stroke='%235eead4'%20stroke-width='1.6'/%3E%3Cpath%20d='M0%2013%20Q15%208%2030%2013%20T60%2013%20T90%2013%20T120%2013'%20fill='none'%20stroke='%2322d3ee'%20stroke-opacity='.45'%20stroke-width='1.2'/%3E%3C/svg%3E") repeat-x 0 0/120px 20px;animation:wave 6s linear infinite;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+@keyframes wave{to{background-position:-120px 0}}
+#modes{display:flex;gap:8px;padding:0 12px 14px}
+.mode{flex:1;height:64px;border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:13px;color:var(--ink2);transition:.2s}
+.mode svg{color:var(--c)}
+.mode:hover{background:rgba(255,255,255,.08)}
+.mode.on{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 50%,transparent),color-mix(in srgb,var(--c) 12%,transparent));color:#fff;box-shadow:inset 0 0 0 1.5px var(--c),0 10px 22px color-mix(in srgb,var(--c) 30%,transparent)}
+.mode.on svg{color:#fff}
+#undo{width:56px;height:64px;flex:none;border-radius:20px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12);display:grid;place-items:center;color:var(--ink)}
+#navbox{display:none;margin:0 12px 12px;padding:12px 16px;border-radius:20px;background:linear-gradient(120deg,rgba(45,212,191,.2),rgba(59,130,246,.2));gap:18px;flex-wrap:wrap}
+#navbox.on{display:flex}
+#navbox b{font:600 21px/1.05 Sora,sans-serif;display:block}
+#navbox div{color:var(--ink2);font-size:10px;font-weight:800;letter-spacing:.8px}
+#more{overflow-y:auto;padding:4px 16px 22px;border-top:1px solid rgba(94,234,212,.12)}
+#more h3{font-size:10px;font-weight:800;color:var(--ink3);margin:20px 4px 10px;letter-spacing:1.4px}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-radius:20px;padding:12px;box-shadow:inset 0 0 0 1px rgba(125,211,252,.1)}
+#prof{position:relative;height:130px;touch-action:none}
+#prof svg{display:block;width:100%;height:100%}
+#profTip{position:absolute;top:4px;padding:4px 9px;border-radius:10px;background:rgba(3,20,33,.75);font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap;display:none}
+#profEmpty{display:grid;place-items:center;height:100%;color:var(--ink3);font-size:13px;text-align:center;padding:0 10px}
+.tl{display:flex;gap:12px;align-items:center;padding:9px 4px;position:relative}
+.tl + .tl::before{content:"";position:absolute;left:21px;top:-8px;height:16px;border-left:2px dotted rgba(125,211,252,.3)}
+.tl .dot{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 40%,transparent),color-mix(in srgb,var(--c) 12%,transparent));color:#fff;flex:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
+.tl .dot svg{width:18px;height:18px}
+.tl b{display:block;font-size:14px}
+.tl small{color:var(--ink2);font-size:12px}
+.tl em{font-style:normal;color:var(--portage);font-weight:700}
+.tl .r{margin-left:auto;text-align:right;font-size:16px}
+.tl .r small{display:block;font-family:Manrope,sans-serif}
+.speeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.speeds label{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(125,211,252,.1);border-radius:16px;padding:10px 12px;font-size:11px;font-weight:800;letter-spacing:.4px;color:var(--ink3)}
+.speeds input{display:block;width:100%;margin-top:3px;background:transparent;border:0;color:var(--ink);font:600 22px Sora,sans-serif;outline:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.act{height:48px;padding:0 18px;border-radius:16px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(125,211,252,.14);font-weight:700;font-size:14px}
+.act.pri{background:var(--grad);color:#03202f;box-shadow:0 8px 20px rgba(34,211,238,.3)}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px;font-size:13px;color:var(--ink2)}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend .poi{width:22px;height:22px;font-size:11px;flex:none;box-shadow:none}
+.imp{display:flex;align-items:center;gap:8px;padding:8px 4px;font-size:14px}
+.imp i{width:10px;height:10px;border-radius:50%;background:var(--import);flex:none}
+.imp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp button{margin-left:auto;color:var(--ink2);font-size:13px;padding:4px 8px}
+.credits{font-size:12px;color:var(--ink3);margin:20px 4px 0}
+.saveRow{display:flex;gap:8px}
+#driveCard{margin-top:12px}
+#driveCard .dh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#driveCard .dh svg{width:26px;height:26px;flex:none}
+#driveCard .dh b{display:block;font-size:14px}
+#driveCard .dh small{display:block;color:var(--ink2);font-size:12px;line-height:1.35}
+#driveCard .dh small.err{color:#fda4af}
+#driveCard .act{height:42px;font-size:13px;padding:0 14px}
+#driveCard.syncing .dh svg{animation:pfspin 1.4s linear infinite}
+@keyframes pfspin{to{transform:rotate(360deg)}}
+.saveRow input{flex:1;height:48px;border-radius:16px;border:0;padding:0 14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(125,211,252,.16);color:var(--ink);font:600 16px Manrope,sans-serif;outline:none}
+.saveRow input::placeholder{color:var(--ink3)}
+.saveRow input:focus{box-shadow:inset 0 0 0 1.5px var(--aqua)}
+.rt{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;margin-top:8px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(125,211,252,.1)}
+.rt.cur{background:linear-gradient(160deg,rgba(45,212,191,.2),rgba(59,130,246,.08));box-shadow:inset 0 0 0 1.5px var(--aqua)}
+.rt .nm{flex:1;min-width:0}
+.rt b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt small{color:var(--ink2);font-size:12px}
+.rt small i{font-style:normal;color:var(--portage);font-weight:700}
+.rt button{height:38px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px;font-weight:700;flex:none}
+.rt button.open{background:var(--grad);color:#03202f}
+.rt button.del{background:rgba(251,113,133,.14);color:#fecdd3;padding:0 10px}
+.rt button.warn{background:linear-gradient(120deg,#fb7185,#e11d48);color:#fff}
+@media (min-width:900px){
+  #routeTitle{padding-top:16px}
+  #sheet{left:12px;right:auto;width:390px;top:calc(76px + var(--sat));bottom:12px;max-height:none}
+  #sheet.closed{transform:none}
+  #handle{display:none}
+  #head{padding-top:18px;cursor:default}
+}
+</style>
+<section id="sheet" class="glass closed" aria-label="Trasa">
+  <button id="handle" aria-label="Rozwiń lub zwiń panel"></button>
+  <div id="routeTitle"></div>
+  <button id="head" type="button">
+    <span class="col"><span class="lbl" id="distLbl">DYSTANS</span><span><span class="km num" id="sumKm">0,0</span><span class="u">km</span></span></span>
+    <span class="col"><span class="lbl">CZAS</span><span class="t num" id="sumTime">0:00 h</span></span>
+    <span id="elevChips"></span>
+  </button>
+  <div class="wave" aria-hidden="true"></div>
+  <div id="navbox"></div>
+  <div id="modes">
+    <button class="mode" data-m="water" style="--c:var(--water)"><svg class="i" viewBox="0 0 24 24"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>Woda</button>
+    <button class="mode" data-m="land" style="--c:var(--land)"><svg class="i" viewBox="0 0 24 24"><path d="M3 19l6-10 4 6 2.5-3.5L21 19z"/></svg>Ląd</button>
+    <button class="mode" data-m="portage" style="--c:var(--portage)"><svg class="i" viewBox="0 0 24 24"><path d="M4 19c1-7 6-11 12-11"/><path d="M13 4.5L16.5 8 13 11.5"/></svg>Przenoska</button>
+    <button id="undo" aria-label="Cofnij ostatni punkt" title="Cofnij"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  </div>
+  <div id="more">
+    <h3 id="routesH">MOJE TRASY</h3>
+    <div class="saveRow"><input id="routeName" type="text" maxlength="60" autocomplete="off" aria-label="Nazwa trasy"><button class="act pri" id="saveRouteBtn">Zapisz</button></div>
+    <div id="routeList"></div>
+    <div class="card" id="driveCard" hidden>
+      <div class="dh"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#22d3ee" d="M8.1 3.5h7.8l6.1 10.6-3.9 6.7-6.1-10.6z" opacity=".85"/><path fill="#2dd4bf" d="M2 14.1 5.9 20.8l6.1-10.6L8.1 3.5z" opacity=".85"/><path fill="#3b82f6" d="M5.9 20.8h12.2l3.9-6.7H9.8z" opacity=".9"/></svg><span><b>Dysk Google</b><small id="driveState">...</small></span></div>
+      <div class="acts"><button class="act pri" id="driveBtn">Połącz z Dyskiem Google</button><button class="act" id="driveOff" hidden>Rozłącz</button></div>
+    </div>
+    <h3>PROFIL WYSOKOŚCI</h3>
+    <div class="card"><div id="prof"><div id="profEmpty">Profil pojawi się po narysowaniu trasy</div><div id="profTip"></div></div></div>
+    <h3 id="marksH">ZNACZNIKI I ETAPY</h3>
+    <div id="markList"></div>
+    <h3>ODCINKI</h3>
+    <div id="segList"></div>
+    <h3>PRĘDKOŚCI DO SZACOWANIA CZASU (KM/H)</h3>
+    <div class="speeds">
+      <label>WODA<input id="spWater" type="number" min="0.5" max="30" step="0.5" inputmode="decimal"></label>
+      <label>LĄD<input id="spLand" type="number" min="0.5" max="30" step="0.5" inputmode="decimal"></label>
+      <label>PRZENOSKA<input id="spPortage" type="number" min="0.5" max="30" step="0.5" inputmode="decimal"></label>
+    </div>
+    <h3>PLIKI</h3>
+    <div class="acts">
+      <button class="act pri" id="exportBtn">Zapisz trasę jako GPX</button>
+      <button class="act" id="importBtn2">Wczytaj GPX</button>
+    </div>
+    <div id="impList"></div>
+    <h3>LEGENDA PUNKTÓW</h3>
+    <div class="legend" id="legend"></div>
+    <p class="credits">Mapa: OpenFreeMap, OpenMapTiles, Esri, OpenTopoMap. Dane: OpenStreetMap (osie rzek z kafelków OpenFreeMap, punkty z Overpass). Ścieżki piesze: OSRM. Wysokości: Open-Meteo. Wyszukiwarka: Nominatim. Trasa wodna idzie po osiach rzek i kanałów z OSM, bez kierunku nurtu.</p>
+  </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
+<script>
+{
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const COL = {water:'#06b6d4', land:'#22c55e', portage:'#f97316'};
+const MODE_PL = {water:'Woda', land:'Ląd', portage:'Przenoska'};
+const ICON = {
+  water:'<svg class="i" viewBox="0 0 24 24"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>',
+  land:'<svg class="i" viewBox="0 0 24 24"><path d="M3 19l6-10 4 6 2.5-3.5L21 19z"/></svg>',
+  portage:'<svg class="i" viewBox="0 0 24 24"><path d="M4 19c1-7 6-11 12-11"/><path d="M13 4.5L16.5 8 13 11.5"/></svg>'
+};
+const OVERPASS = [
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+];
+const TZ = 12;              // poziom kafelków wektorowych, z których bierzemy osie rzek i kanałów (ok. 10 x 10 km)
+const OSRM_FOOT = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/';
+const MAX_SNAP = 1500;      // m - max odległość kliknięcia od rzeki
+const MAX_WATER = 100000;   // m - max długość odcinka wodnego w linii prostej
+
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('pf_' + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('pf_' + k, JSON.stringify(v)); }catch(e){} }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R = Math.PI / 180;
+function hav(a, b){
+  const dLat = (b[0]-a[0])*R, dLng = (b[1]-a[1])*R;
+  const x = Math.sin(dLat/2)**2 + Math.cos(a[0]*R)*Math.cos(b[0]*R)*Math.sin(dLng/2)**2;
+  return 12742000 * Math.asin(Math.min(1, Math.sqrt(x)));
+}
+const lineLen = c => { let d = 0; for(let i = 1; i < c.length; i++) d += hav(c[i-1], c[i]); return d; };
+const fmtKm = m => (m/1000).toLocaleString('pl-PL', {minimumFractionDigits:1, maximumFractionDigits:1});
+const fmtH = h => { const t = Math.round(h*60); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0') + ' h'; };
+const isWide = () => innerWidth >= 900;
+
+let toastT;
+function toast(msg, ms = 4500){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+function status(txt, busy){ const s = $('#status'); s.textContent = txt; s.classList.toggle('show', !!busy); }
+
+class Heap{
+  constructor(){ this.a = []; }
+  get size(){ return this.a.length; }
+  push(k, v){ const a = this.a; a.push([k, v]); let i = a.length - 1;
+    while(i > 0){ const p = (i - 1) >> 1; if(a[p][0] <= a[i][0]) break; [a[p], a[i]] = [a[i], a[p]]; i = p; } }
+  pop(){ const a = this.a, top = a[0], last = a.pop();
+    if(a.length){ a[0] = last; let i = 0;
+      for(;;){ const l = 2*i + 1, r = l + 1; let m = i;
+        if(l < a.length && a[l][0] < a[m][0]) m = l;
+        if(r < a.length && a[r][0] < a[m][0]) m = r;
+        if(m === i) break; [a[m], a[i]] = [a[i], a[m]]; i = m; } }
+    return top; }
+}
+
+/* ================= state ================= */
+let mode = store.get('mode', 'water');
+let speeds = Object.assign({water:5, land:4.5, portage:2}, store.get('speeds', {}));
+let pts = store.get('pts', []);      // [{lat,lng,mode}] mode = tryb odcinka DOCHODZĄCEGO do punktu
+let segs = store.get('segs', []);    // [{mode,coords:[[lat,lng]],dist,approx}]
+if(!Array.isArray(pts) || !Array.isArray(segs) || segs.length !== Math.max(0, pts.length - 1) || segs.some(s => !s)){ pts = []; segs = []; }
+// odcinki zapisane w połowie liczenia albo bez geometrii zostaną przeliczone po starcie
+const brokenSegs = segs.map((s, i) => (!s || s.pending || !Array.isArray(s.coords) || s.coords.length < 2) ? i : -1).filter(i => i >= 0);
+let marks = store.get('marks', []);  // [{id,lat,lng,type,name,note}] własne znaczniki przypięte do trasy
+const save = () => { store.set('pts', pts); store.set('segs', segs); store.set('marks', marks); };
+
+/* ================= mapa i warstwy ================= */
+const map = L.map('map', {zoomControl:false, worldCopyJump:true});
+map.attributionControl.setPrefix('');
+const OFM = 'https://tiles.openfreemap.org/styles/';
+const OFM_ATTR = '&copy; <a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; OpenMapTiles &copy; OpenStreetMap';
+const BASES = [
+  {id:'liberty',  name:'Wektorowa', vec:OFM + 'liberty',  sw:'linear-gradient(135deg,#f3efe6 40%,#a9d3f5 40% 55%,#cfe8b4 55%)'},
+  {id:'positron', name:'Jasna',     vec:OFM + 'positron', sw:'linear-gradient(135deg,#f5f5f3 45%,#d4dde4 45% 58%,#ebeeea 58%)'},
+  {id:'dark',     name:'Nocna',     vec:OFM + 'dark',     sw:'linear-gradient(135deg,#1d2733 45%,#33475b 45% 58%,#232f3b 58%)'},
+  {id:'topo',     name:'Topo',      url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', o:{maxZoom:17, subdomains:'abc', attribution:'&copy; OpenStreetMap, SRTM, &copy; OpenTopoMap (CC-BY-SA)'}, sw:'linear-gradient(135deg,#e9e2c8 30%,#c9d7a4 30% 60%,#d8c49a 60%)'},
+  {id:'sat',      name:'Satelita',  url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', o:{maxZoom:19, attribution:'&copy; Esri'}, sw:'linear-gradient(135deg,#2f4a2a 35%,#4d6b3a 35% 60%,#27435a 60%)'},
+  {id:'esri',     name:'Klasyczna', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', o:{maxZoom:19, attribution:'&copy; Esri, HERE, Garmin, &copy; OpenStreetMap'}, sw:'linear-gradient(135deg,#f2efe4 40%,#f6c27a 40% 48%,#bcd9ee 48%)'}
+];
+let baseLayer = null, baseId = null;
+// MapLibre rysuje mapę wektorową w Web Workerze uruchamianym z adresu blob:. Niektóre środowiska (np. podgląd pliku
+// w Claude) na to nie pozwalają - wtedy od razu bierzemy mapę klasyczną, zamiast sypać błędami w konsoli.
+let workersChecked = null;
+function workersOk(){
+  if(workersChecked !== null) return workersChecked;
+  try{ const u = URL.createObjectURL(new Blob([''], {type:'text/javascript'})); const w = new Worker(u); w.terminate(); URL.revokeObjectURL(u); workersChecked = true; }
+  catch(e){ workersChecked = false; }
+  return workersChecked;
+}
+function setBase(id, fallback = false){
+  const b = BASES.find(x => x.id === id) || BASES[0];
+  if(baseLayer){ map.removeLayer(baseLayer); baseLayer = null; }
+  baseId = b.id;
+  if(b.vec){
+    if(!L.maplibreGL || !window.maplibregl || !workersOk()){ if(!fallback){ if(workersOk()) toast('Mapa wektorowa nie działa w tej przeglądarce, włączam klasyczną.'); return setBase('esri', true); } }
+    try{
+      baseLayer = L.maplibreGL({style:b.vec, attribution:OFM_ATTR, interactive:false}).addTo(map);
+      const ml = baseLayer.getMaplibreMap && baseLayer.getMaplibreMap();
+      let loaded = false;
+      if(ml){
+        ml.on('load', () => { loaded = true; });
+        ml.on('error', e => { if(!loaded && baseId === b.id && !fallback){ console.warn(e && e.error); toast('Nie udało się wczytać mapy wektorowej, włączam klasyczną.'); setBase('esri', true); } });
+      }
+    }catch(e){ console.warn(e); toast('Mapa wektorowa nie działa (' + e.message + '), włączam klasyczną.'); return setBase('esri', true); }
+  }else{
+    baseLayer = L.tileLayer(b.url, b.o).addTo(map);
+  }
+  baseLayer.bringToBack && baseLayer.bringToBack();
+  if(!fallback) store.set('base2', b.id);
+  renderBaseGrid();
+}
+function renderBaseGrid(){
+  $('#baseGrid').innerHTML = BASES.map(b => `<button class="base${b.id === baseId ? ' on' : ''}" data-id="${b.id}"><i style="--sw:${b.sw}"></i>${b.name}</button>`).join('');
+  $('#baseGrid').querySelectorAll('button').forEach(x => x.onclick = () => setBase(x.dataset.id));
+}
+const overlays = {
+  ovHike: L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {maxZoom:18, opacity:.85, attribution:'&copy; waymarkedtrails.org'}),
+  ovBike: L.tileLayer('https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png', {maxZoom:18, opacity:.85, attribution:'&copy; waymarkedtrails.org'})
+};
+Object.entries(overlays).forEach(([id, layer]) => {
+  const cb = $('#' + id); cb.checked = !!store.get(id, false);
+  if(cb.checked) layer.addTo(map);
+  cb.onchange = () => { store.set(id, cb.checked); cb.checked ? layer.addTo(map) : map.removeLayer(layer); };
+});
+$('#layersBtn').onclick = e => { e.stopPropagation(); $('#layers').classList.toggle('open'); $('#layersBtn').classList.toggle('on', $('#layers').classList.contains('open')); };
+document.addEventListener('pointerdown', e => { if(!e.target.closest('#layers,#layersBtn')){ $('#layers').classList.remove('open'); $('#layersBtn').classList.remove('on'); } });
+$('#zIn').onclick = () => map.zoomIn(); $('#zOut').onclick = () => map.zoomOut();
+
+const view = store.get('view', null);
+if(view) map.setView(view.c, view.z); else map.setView([49.905, 18.36], 12); // Odra przy Bohuminie
+map.on('moveend', () => store.set('view', {c:[map.getCenter().lat, map.getCenter().lng], z:map.getZoom()}));
+setBase(store.get('base2', 'liberty'));
+
+map.createPane('route'); map.getPane('route').style.zIndex = 450;
+const routeLayer = L.layerGroup().addTo(map);
+const importLayer = L.layerGroup().addTo(map);
+const poiLayer = L.layerGroup();
+const hoverDot = L.circleMarker([0, 0], {radius:7, color:'#fff', weight:3, fillColor:'#22d3ee', fillOpacity:1, interactive:false});
+
+/* ================= Overpass + graf rzek ================= */
+// Serwery Overpass bywają raz szybkie, raz zawieszone. Apka pamięta, który ostatnio odpowiadał najszybciej,
+// pyta go pierwszego, a jeśli po 3,5 s nie ma odpowiedzi, równolegle pyta następny. Wygrywa pierwsza odpowiedź.
+const opStat = store.get('opStat', {});
+const opScore = u => { const st = opStat[u] || {}; return (st.ms ?? 4000) + (st.failAt && Date.now() - st.failAt < 600000 ? 60000 : 0); };
+function overpass(q){
+  const order = [...OVERPASS].sort((a, b) => opScore(a) - opScore(b));
+  return new Promise((resolve, reject) => {
+    let idx = 0, active = 0, done = false, lastErr = null;
+    const ctrls = [];
+    const finishFail = () => { if(!done && active === 0 && idx >= order.length){ done = true; reject(lastErr || new Error('Overpass niedostępny')); } };
+    const launch = () => {
+      if(done || idx >= order.length) return finishFail();
+      const url = order[idx++], ac = new AbortController(), t0 = performance.now();
+      ctrls.push(ac); active++;
+      const to = setTimeout(() => ac.abort(), 15000);
+      fetch(url, {method:'POST', body:'data=' + encodeURIComponent(q), headers:{'Content-Type':'application/x-www-form-urlencoded'}, signal:ac.signal})
+        .then(r => { if(!r.ok) throw new Error('Overpass HTTP ' + r.status); return r.json(); })
+        .then(j => {
+          clearTimeout(to); active--;
+          if(done) return;
+          done = true; opStat[url] = {ms:Math.round(performance.now() - t0)}; store.set('opStat', opStat);
+          ctrls.forEach(c => c !== ac && c.abort());
+          resolve(j);
+        })
+        .catch(e => {
+          clearTimeout(to); active--;
+          if(done) return;
+          lastErr = e.name === 'AbortError' ? new Error('Overpass nie odpowiada') : e;
+          opStat[url] = {...(opStat[url] || {}), failAt:Date.now()}; store.set('opStat', opStat);
+          launch();
+        });
+    };
+    launch();
+    setTimeout(() => { if(!done) launch(); }, 3500);
+  });
+}
+
+// Osie rzek i kanałów bierzemy z kafelków wektorowych OpenFreeMap - tych samych, z których rysuje się mapa.
+// Serwer kafelków nie ma limitów i odpowiada w ułamku sekundy, w przeciwieństwie do przeciążonych serwerów Overpass.
+// Każdy kafelek trafia do pamięci przeglądarki (IndexedDB) na 30 dni.
+const tileLines = new Map(), inflight = new Map();
+let graph = null, tileUrlP = null;
+const tileUrl = () => tileUrlP || (tileUrlP = fetch('https://tiles.openfreemap.org/planet').then(r => r.json()).then(j => j.tiles[0]).catch(e => { tileUrlP = null; throw e; }));
+const lng2x = lng => Math.floor((lng + 180) / 360 * 2**TZ);
+const lat2y = lat => Math.floor((1 - Math.log(Math.tan(lat*R) + 1 / Math.cos(lat*R)) / Math.PI) / 2 * 2**TZ);
+const tkey = (lat, lng) => lng2x(lng) + ',' + lat2y(lat);
+function tilesIn(bb){ const out = []; for(let x = lng2x(bb[1]); x <= lng2x(bb[3]); x++) for(let y = lat2y(bb[2]); y <= lat2y(bb[0]); y++) out.push(x + ',' + y); return out; }
+function corridorTiles(a, b){
+  const set = new Set(), n = Math.max(1, Math.ceil(hav(a, b) / 2000));
+  for(let k = 0; k <= n; k++){
+    const lat = a[0] + (b[0] - a[0]) * k / n, lng = a[1] + (b[1] - a[1]) * k / n;
+    for(const dl of [-0.03, 0, 0.03]) for(const dg of [-0.045, 0, 0.045]) set.add(tkey(lat + dl, lng + dg));
+  }
+  return [...set];
+}
+const idb = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { try{ const r = indexedDB.open('pathfinder', 1); r.onupgradeneeded = () => r.result.createObjectStore('blocks'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }catch(e){ rej(e); } }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('blocks', mode), st = t.objectStore('blocks'), q = fn(st); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  return {get:k => tx('readonly', st => st.get(k)).catch(() => null), put:(k, v) => tx('readwrite', st => st.put(v, k)).catch(() => null), del:k => tx('readwrite', st => st.delete(k)).then(() => true).catch(() => null)};
+})();
+
+// minimalny dekoder kafelka Mapbox Vector Tile - wyciąga tylko warstwę "waterway" (rzeki i kanały)
+function decodeWaterways(buf, x, y){
+  let pos = 0;
+  const td = new TextDecoder(), out = [];
+  const vi = () => { let r = 0, s = 0, b; do{ b = buf[pos++]; r += (b & 0x7f) * 2**s; s += 7; }while(b & 0x80); return r; };
+  const len = () => { const L = vi(); return pos + L; };
+  const skip = w => { if(w === 0) vi(); else if(w === 1) pos += 8; else if(w === 2) pos = len(); else if(w === 5) pos += 4; };
+  const str = () => { const e = len(), s = td.decode(buf.subarray(pos, e)); pos = e; return s; };
+  while(pos < buf.length){
+    const t = vi(), f = t >> 3, w = t & 7;
+    if(!(f === 3 && w === 2)){ skip(w); continue; }
+    const lend = len();
+    let name = '', extent = 4096; const keys = [], vals = [], feats = [];
+    while(pos < lend){
+      const t2 = vi(), f2 = t2 >> 3, w2 = t2 & 7;
+      if(f2 === 1 && w2 === 2) name = str();
+      else if(f2 === 3 && w2 === 2) keys.push(str());
+      else if(f2 === 4 && w2 === 2){ const vend = len(); let v = null; while(pos < vend){ const t3 = vi(), f3 = t3 >> 3, w3 = t3 & 7; if(f3 === 1 && w3 === 2) v = str(); else skip(w3); } vals.push(v); }
+      else if(f2 === 5 && w2 === 0) extent = vi();
+      else if(f2 === 2 && w2 === 2){ const fe = len(); feats.push([pos, fe]); pos = fe; }
+      else skip(w2);
+    }
+    if(name === 'waterway'){
+      const n = 2**TZ;
+      for(const [fs, fe] of feats){
+        pos = fs; const tags = [], geom = []; let type = 0;
+        while(pos < fe){
+          const t4 = vi(), f4 = t4 >> 3, w4 = t4 & 7;
+          if(f4 === 2 && w4 === 2){ const e = len(); while(pos < e) tags.push(vi()); }
+          else if(f4 === 4 && w4 === 2){ const e = len(); while(pos < e) geom.push(vi()); }
+          else if(f4 === 3 && w4 === 0) type = vi();
+          else skip(w4);
+        }
+        if(type !== 2) continue;
+        let cls = null; for(let i = 0; i < tags.length; i += 2) if(keys[tags[i]] === 'class') cls = vals[tags[i+1]];
+        if(cls !== 'river' && cls !== 'canal') continue;
+        let cx = 0, cy = 0, i = 0, line = null;
+        while(i < geom.length){
+          const c = geom[i++], id = c & 7, cnt = c >> 3;
+          if(id === 7) continue;
+          for(let k = 0; k < cnt; k++){
+            const dx = geom[i++], dy = geom[i++];
+            cx += (dx >>> 1) ^ -(dx & 1); cy += (dy >>> 1) ^ -(dy & 1);
+            const lng = (x + cx / extent) / n * 360 - 180, yy = (y + cy / extent) / n;
+            const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * yy))) * 180 / Math.PI;
+            if(id === 1){ line = []; out.push(line); }
+            line.push([+lat.toFixed(6), +lng.toFixed(6)]);
+          }
+        }
+      }
+    }
+    pos = lend;
+  }
+  return out.filter(l => l.length > 1);
+}
+
+async function fetchTile(k){
+  const ck = 'w' + TZ + ':' + k, cached = await idb.get(ck);
+  if(cached && Date.now() - cached.t < 30 * 864e5){ tileLines.set(k, cached.l); graph = null; return; }
+  const [x, y] = k.split(',').map(Number), url = (await tileUrl()).replace('{z}', TZ).replace('{x}', x).replace('{y}', y);
+  let r;
+  try{ r = await fetch(url); }catch(e){ await new Promise(res => setTimeout(res, 800)); r = await fetch(url); }
+  if(r.status === 404 || r.status === 204){ tileLines.set(k, []); return; }   // np. otwarte morze
+  if(!r.ok) throw new Error('kafelek HTTP ' + r.status);
+  const lines = decodeWaterways(new Uint8Array(await r.arrayBuffer()), x, y);
+  tileLines.set(k, lines); graph = null;
+  idb.put(ck, {t:Date.now(), l:lines});
+}
+async function ensureTiles(keys, quiet = false){
+  const missing = keys.filter(k => !tileLines.has(k) && !inflight.has(k));
+  const waiting = [...new Set(keys.filter(k => inflight.has(k)).map(k => inflight.get(k).catch(() => {})))];
+  let failed = 0;
+  if(missing.length){
+    let done = 0;
+    const show = () => { if(!quiet && missing.length > 3) status(`wczytuję rzeki ${Math.round(done / missing.length * 100)}%`, true); };
+    show();
+    const queue = [...missing];
+    const worker = async () => { while(queue.length){ const k = queue.shift(); const pr = fetchTile(k).finally(() => inflight.delete(k)); inflight.set(k, pr); try{ await pr; }catch(e){ failed++; }finally{ done++; show(); } } };
+    waiting.push(Promise.all(Array.from({length:6}, worker)));
+  }
+  await Promise.all(waiting);
+  if(failed && !quiet) toast(`Nie udało się wczytać ${failed} z ${missing.length} fragmentów mapy rzek. Sprawdź internet i spróbuj jeszcze raz.`);
+}
+const getGraph = () => graph || (graph = buildGraph());
+
+// Graf sieci wodnej. Kafelki tną rzeki na kawałki, a uproszczona geometria nie zawsze ma wspólny punkt
+// w miejscu ujścia dopływu, więc koniec każdej linii doczepiamy do najbliższej innej linii w promieniu 30 m.
+function buildGraph(){
+  const nodes = new Map(), adj = new Map(), edges = [], edgeLine = [], ends = [];
+  const key = p => p[0] + ',' + p[1];
+  const link = (a, b, d) => { let l = adj.get(a); if(!l) adj.set(a, l = []); l.push([b, d]); };
+  let lid = 0;
+  for(const lines of tileLines.values()) for(const l of lines){
+    lid++; let prev = null;
+    for(const p of l){
+      const k = key(p); if(!nodes.has(k)) nodes.set(k, p);
+      if(prev !== null && prev !== k){ const d = hav(nodes.get(prev), p); link(prev, k, d); link(k, prev, d); edges.push([prev, k]); edgeLine.push(lid); }
+      prev = k;
+    }
+    ends.push([key(l[0]), lid], [key(l[l.length - 1]), lid]);
+  }
+  const G = 0.003, grid = new Map(), gk = (i, j) => i + ':' + j;
+  edges.forEach(([a, b], ei) => {
+    const A = nodes.get(a), B = nodes.get(b);
+    for(let i = Math.floor(Math.min(A[0], B[0]) / G); i <= Math.floor(Math.max(A[0], B[0]) / G); i++)
+      for(let j = Math.floor(Math.min(A[1], B[1]) / G); j <= Math.floor(Math.max(A[1], B[1]) / G); j++){ const c = gk(i, j); let l = grid.get(c); if(!l) grid.set(c, l = []); l.push(ei); }
+  });
+  let jn = 0;
+  for(const [k, line] of ends){
+    const p = nodes.get(k), kx = Math.cos(p[0]*R) * 111320, ky = 110540, gi = Math.floor(p[0] / G), gj = Math.floor(p[1] / G);
+    let best = null; const seen = new Set();
+    for(let i = gi - 1; i <= gi + 1; i++) for(let j = gj - 1; j <= gj + 1; j++) for(const ei of grid.get(gk(i, j)) || []){
+      if(seen.has(ei) || edgeLine[ei] === line) continue; seen.add(ei);
+      const [a, b] = edges[ei], A = nodes.get(a), B = nodes.get(b);
+      const ax = (A[1]-p[1])*kx, ay = (A[0]-p[0])*ky, dx = (B[1]-A[1])*kx, dy = (B[0]-A[0])*ky, L2 = dx*dx + dy*dy;
+      const t = L2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy) / L2)) : 0, d = Math.hypot(ax + t*dx, ay + t*dy);
+      if(d <= 30 && (!best || d < best.d)) best = {d, a, b, t, pt:[A[0] + t*(B[0]-A[0]), A[1] + t*(B[1]-A[1])]};
+    }
+    if(!best) continue;
+    const J = 'j' + (jn++);
+    nodes.set(J, best.pt);
+    const da = hav(best.pt, nodes.get(best.a)), db = hav(best.pt, nodes.get(best.b));
+    link(J, best.a, da); link(best.a, J, da); link(J, best.b, db); link(best.b, J, db);
+    link(J, k, best.d); link(k, J, best.d);
+  }
+  // spójne składowe sieci - osobny kanał przy brzegu nie łączy się z rzeką
+  const comp = new Map(); let cid = 0;
+  for(const n of adj.keys()){
+    if(comp.has(n)) continue;
+    const st = [n]; comp.set(n, cid);
+    while(st.length){ const u = st.pop(); for(const [v] of adj.get(u)) if(!comp.has(v)){ comp.set(v, cid); st.push(v); } }
+    cid++;
+  }
+  return {nodes, adj, edges, comp};
+}
+
+// najbliższy punkt sieci osobno dla każdej składowej
+function snapAll(g, p){
+  const kx = Math.cos(p[0]*R) * 111320, ky = 110540, best = new Map();
+  for(const [a, b] of g.edges){
+    const A = g.nodes.get(a), B = g.nodes.get(b);
+    const ax = (A[1]-p[1])*kx, ay = (A[0]-p[0])*ky, dx = (B[1]-A[1])*kx, dy = (B[0]-A[0])*ky;
+    const L2 = dx*dx + dy*dy;
+    const t = L2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy) / L2)) : 0;
+    const d = Math.hypot(ax + t*dx, ay + t*dy), c = g.comp.get(a), cur = best.get(c);
+    if(!cur || d < cur.d) best.set(c, {d, a, b, pt:[A[0] + t*(B[0]-A[0]), A[1] + t*(B[1]-A[1])]});
+  }
+  return best;
+}
+
+function waterPath(g, sa, sb){
+  const extra = new Map();
+  const add = (u, v, d) => { let l = extra.get(u); if(!l) extra.set(u, l = []); l.push([v, d]); };
+  const pa = sa.pt, pb = sb.pt;
+  add('A', sa.a, hav(pa, g.nodes.get(sa.a))); add('A', sa.b, hav(pa, g.nodes.get(sa.b)));
+  add(sb.a, 'B', hav(pb, g.nodes.get(sb.a))); add(sb.b, 'B', hav(pb, g.nodes.get(sb.b)));
+  if((sa.a === sb.a && sa.b === sb.b) || (sa.a === sb.b && sa.b === sb.a)) add('A', 'B', hav(pa, pb));
+  const dist = new Map([['A', 0]]), prev = new Map(), done = new Set(), h = new Heap();
+  h.push(0, 'A');
+  while(h.size){
+    const [d, u] = h.pop();
+    if(done.has(u)) continue;
+    done.add(u);
+    if(u === 'B') break;
+    for(const list of [g.adj.get(u), extra.get(u)]){
+      if(!list) continue;
+      for(const [v, w] of list){
+        const nd = d + w;
+        if(nd < (dist.has(v) ? dist.get(v) : Infinity)){ dist.set(v, nd); prev.set(v, u); h.push(nd, v); }
+      }
+    }
+  }
+  if(!done.has('B')) return null;
+  const path = []; let u = 'B';
+  while(u !== undefined){ path.push(u); u = prev.get(u); }
+  return path.reverse().map(n => n === 'A' ? pa : n === 'B' ? pb : g.nodes.get(n));
+}
+
+function bboxOf(a, b, f, minPad = 0.03){
+  const s = Math.min(a[0], b[0]), n = Math.max(a[0], b[0]), w = Math.min(a[1], b[1]), e = Math.max(a[1], b[1]);
+  const py = Math.max(minPad, (n - s) * f), px = Math.max(minPad * 1.5, (e - w) * f);
+  return [s - py, w - px, n + py, e + px];
+}
+
+/* ================= liczenie odcinków ================= */
+const mkSeg = (m, coords, approx = false) => ({mode:m, coords, dist:lineLen(coords), approx});
+const dedupe = c => c.filter((p, i) => i === 0 || hav(c[i-1], p) > 1);
+
+async function computeSeg(i){
+  const a = [pts[i].lat, pts[i].lng], b = [pts[i+1].lat, pts[i+1].lng], m = pts[i+1].mode;
+  return m === 'water' ? waterSeg(a, b) : landSeg(m, a, b);
+}
+
+async function waterSeg(a, b){
+  if(hav(a, b) > MAX_WATER){ toast('Odcinek wodny dłuższy niż 100 km w linii prostej. Dodaj punkt pośredni.'); return mkSeg('water', [a, b], true); }
+  let near = false;
+  const tries = [corridorTiles(a, b), tilesIn(bboxOf(a, b, 0.3))];
+  for(const keys of tries){
+    if(keys.length > 160) continue;
+    await ensureTiles(keys);
+    const g = getGraph();
+    if(!g.edges.length) continue;
+    const ca = snapAll(g, a), cb = snapAll(g, b);
+    let best = null;
+    for(const [c, sb] of cb){
+      if(sb.d > MAX_SNAP) continue;
+      near = true;
+      const sa = ca.get(c);
+      if(!sa) continue;
+      const score = sa.d + sb.d;
+      if(!best || score < best.score) best = {sa, sb, score};
+    }
+    if(!best) continue;
+    // Oba punkty leżą na wodzie, której nie ma w sieci rzek (jezioro, starorzecze, zalew): dojścia do najbliższej rzeki
+    // byłyby dłuższe niż prosty odcinek między punktami. Wtedy płyniemy na wprost, zamiast wracać do rzeki.
+    if(best.score >= hav(a, b) * 0.9) return Object.assign(mkSeg('water', [a, b]), {direct:true});
+    const path = waterPath(g, best.sa, best.sb);
+    if(!path) continue;
+    // punkty zostają tam, gdzie je postawiłeś - linia dochodzi do osi rzeki
+    return mkSeg('water', dedupe([a, ...path, b]));
+  }
+  toast(near ? 'Nie znalazłem połączenia wodnego między punktami. Rysuję linię prostą - sprawdź, czy to ten sam ciek.' : 'Brak rzeki ani kanału w OSM blisko tego punktu. Rysuję linię na wprost (np. przez jezioro).');
+  return mkSeg('water', [a, b], true);
+}
+
+async function landSeg(m, a, b){
+  const crow = hav(a, b);
+  // Przenoska zwykle idzie na przełaj (krzaki, brzeg, łąka), a nie wyznaczonymi ścieżkami,
+  // więc rysujemy ją prosto od punktu do punktu. Kształt nadajesz punktami pośrednimi.
+  if(m === 'portage'){
+    if(crow > 500) toast(`Długa przenoska: ${Math.round(crow)} m. Jeśli trzeba obejść przeszkodę, dodaj punkty pośrednie.`);
+    return Object.assign(mkSeg(m, [a, b]), {direct:true});
+  }
+  try{
+    status('liczę ścieżkę...', true);
+    const r = await fetch(`${OSRM_FOOT}${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`);
+    if(!r.ok) throw new Error('OSRM HTTP ' + r.status);
+    const j = await r.json();
+    if(j.code !== 'Ok' || !j.routes?.length) throw new Error('brak trasy');
+    const c = j.routes[0].geometry.coordinates.map(([x, y]) => [y, x]);
+    return mkSeg(m, dedupe([a, ...c, b]));
+  }catch(e){
+    toast('Ląd: nie udało się wyznaczyć ścieżki (' + e.message + '). Rysuję linię prostą.');
+    return mkSeg(m, [a, b], true);
+  }
+}
+
+/* kolejka - kliknięcia liczą się po kolei */
+let chain = Promise.resolve(), pending = 0;
+function enqueue(fn){
+  pending++; status('liczę...', true);
+  chain = chain.then(fn).then(res => { if(res !== 'clean'){ dirty = pts.length > 0; store.set('dirty', dirty); } })
+    .catch(e => { console.error(e); toast('Błąd: ' + e.message); })
+    .finally(() => { if(--pending === 0){ status('', false); scheduleElev(); } save(); render(); renderRoutes(); });
+}
+
+function addPoint(ll){
+  enqueue(async () => {
+    pts.push({lat:ll.lat, lng:ll.lng, mode});
+    if(pts.length === 1) return;
+    const i = pts.length - 2;
+    segs[i] = Object.assign(mkSeg(mode, [[pts[i].lat, pts[i].lng], [ll.lat, ll.lng]], true), {pending:true});
+    render();
+    segs[i] = await computeSeg(i);
+  });
+}
+
+function movePoint(k, ll){
+  enqueue(async () => {
+    pts[k].lat = ll.lat; pts[k].lng = ll.lng;
+    if(k > 0) segs[k-1] = await computeSeg(k-1);
+    if(k < pts.length - 1) segs[k] = await computeSeg(k);
+  });
+}
+
+function deletePoint(k){
+  map.closePopup();
+  enqueue(async () => {
+    pts.splice(k, 1);
+    if(k === 0) segs.splice(0, 1);
+    else if(k === pts.length) segs.splice(k - 1, 1);
+    else { segs.splice(k - 1, 2, Object.assign(mkSeg(pts[k].mode, [[pts[k-1].lat, pts[k-1].lng], [pts[k].lat, pts[k].lng]], true), {pending:true})); render(); segs[k-1] = await computeSeg(k-1); }
+  });
+}
+
+function setSegMode(k, m){
+  map.closePopup();
+  enqueue(async () => { pts[k].mode = m; segs[k-1] = Object.assign(segs[k-1], {pending:true, mode:m}); render(); segs[k-1] = await computeSeg(k-1); });
+}
+
+/* ================= rysowanie ================= */
+const FLAG = '<svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>';
+const FINISH = '<svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h14v9H5"/><path d="M9.7 4v9M14.3 4v9M5 8.5h14" stroke-width="1.6"/></svg>';
+function pinIcon(kind, m){
+  if(kind === 'mid') return L.divIcon({className:'', html:`<div class="pin mid" style="--c:${COL[m]}"></div>`, iconSize:[18,18], iconAnchor:[9,9]});
+  return L.divIcon({className:'', html:`<div class="pin ${kind}">${kind === 'start' ? FLAG : FINISH}</div>`, iconSize:[34,34], iconAnchor:[17,17]});
+}
+
+function pointMenu(k, marker){
+  const el = document.createElement('div'); el.className = 'pmenu';
+  const label = k === 0 ? 'Start' : k === pts.length - 1 ? 'Meta' : 'Punkt ' + k;
+  el.innerHTML = `<b>${label}</b>` + (k > 0 ? `<div class="muted">Odcinek do tego punktu</div><div class="row">${
+    ['water','land','portage'].map(m => `<button data-m="${m}" class="${pts[k].mode === m ? 'sel' : ''}">${MODE_PL[m]}</button>`).join('')}</div>` : '') +
+    `<div class="row"><button class="del">Usuń punkt</button></div>`;
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setSegMode(k, b.dataset.m));
+  el.querySelector('.del').onclick = () => deletePoint(k);
+  L.popup({offset:[0,-8]}).setLatLng(marker.getLatLng()).setContent(el).openOn(map);
+}
+
+function render(){
+  routeLayer.clearLayers();
+  segs.forEach(s => {
+    if(!s) return;
+    const c = COL[s.mode], o = {pane:'route', interactive:false, lineCap:'round', lineJoin:'round'};
+    if(!s.pending){
+      L.polyline(s.coords, {...o, color:c, weight:16, opacity:.22}).addTo(routeLayer);
+      L.polyline(s.coords, {...o, color:'#fff', weight:8.5, opacity:.95}).addTo(routeLayer);
+    }
+    L.polyline(s.coords, {...o, color:c, weight:5, opacity:1,
+      className: s.pending ? 'pf-pending' : '',
+      dashArray: s.pending ? null : s.mode === 'portage' ? '0.1 10' : s.approx ? '10 9' : null}).addTo(routeLayer);
+    // szeroka, niewidoczna linia do klikania - kliknięcie w trasę otwiera menu znacznika zamiast stawiać punkt
+    if(!s.pending) L.polyline(s.coords, {pane:'route', color:'#000', opacity:0, weight:26, interactive:true, bubblingMouseEvents:false})
+      .on('click', e => markMenu(null, e.latlng)).addTo(routeLayer);
+  });
+  geo = buildGeo();
+  renderMarks();
+  pts.forEach((p, k) => {
+    const kind = k === 0 ? 'start' : (k === pts.length - 1 ? 'end' : 'mid');
+    const mk = L.marker([p.lat, p.lng], {draggable:true, icon:pinIcon(kind, p.mode), zIndexOffset: kind === 'mid' ? 0 : 500, autoPan:true}).addTo(routeLayer);
+    mk.on('dragend', ev => movePoint(k, ev.target.getLatLng()));
+    mk.on('click', () => pointMenu(k, mk));
+  });
+  renderStats();
+  renderMarkList();
+  const h = $('#hint');
+  h.textContent = pts.length === 0 ? 'Wybierz tryb i dotknij mapy, aby postawić start' : 'Dotykaj mapy, aby prowadzić trasę dalej';
+  h.style.opacity = pts.length > 1 ? 0 : 1;
+  if(gpsLast) updateNav(gpsLast);
+}
+
+/* ================= znaczniki (nocleg, woda, uwaga...) ================= */
+const MK = {
+  nocleg:    {pl:'Nocleg',            c:'#7c3aed', sym:'Campground',     svg:'<path d="M3 18V6M3 14h18v4"/><path d="M21 14v-1.5A3.5 3.5 0 0 0 17.5 9H11v5"/><circle cx="7" cy="11" r="1.8"/>'},
+  odpoczynek:{pl:'Odpoczynek',        c:'#ca8a04', sym:'Picnic Area',    svg:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3v3M12.5 3v3"/>'},
+  woda:      {pl:'Woda pitna',        c:'#2563eb', sym:'Drinking Water', svg:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'},
+  jedzenie:  {pl:'Jedzenie / sklep',  c:'#db2777', sym:'Restaurant',     svg:'<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M17 21V3c-2.5 2-3 6-1 9h1"/>'},
+  uwaga:     {pl:'Uwaga',             c:'#dc2626', sym:'Danger Area',    svg:'<path d="M12 4L2.5 20h19z"/><path d="M12 10v4M12 17.3v.2"/>'},
+  widok:     {pl:'Widok',             c:'#0d9488', sym:'Scenic Area',    svg:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>'},
+  wodowanie: {pl:'Wodowanie / parking', c:'#475569', sym:'Boat Ramp',    svg:'<path d="M3 15h18l-2.5 4h-13z"/><path d="M12 4v11M12 5l6 8h-6"/>'},
+  inne:      {pl:'Inne',              c:'#0f2a3d', sym:'Flag, Blue',     svg:'<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'}
+};
+const mkSvg = t => `<svg viewBox="0 0 24 24">${(MK[t] || MK.inne).svg}</svg>`;
+const mkIcon = t => L.divIcon({className:'', html:`<div class="mk" style="--c:${(MK[t] || MK.inne).c}">${mkSvg(t)}</div>`, iconSize:[30,30], iconAnchor:[15,36], popupAnchor:[0,-34], tooltipAnchor:[0,-30]});
+const markLayer = L.layerGroup().addTo(map);
+const markRefs = new Map();
+let geo = null;
+
+// cała trasa jako jedna linia z narastającym dystansem - do rzutowania znaczników na trasę
+function buildGeo(){
+  const all = [], modes = [];
+  segs.forEach(s => { if(!s || s.pending || !Array.isArray(s.coords)) return; s.coords.forEach(c => { if(Array.isArray(c) && isFinite(c[0]) && isFinite(c[1])){ all.push(c); modes.push(s.mode); } }); });
+  if(all.length < 2) return null;
+  const cum = [0]; for(let i = 1; i < all.length; i++) cum.push(cum[i-1] + hav(all[i-1], all[i]));
+  return {all, modes, cum, total:cum[cum.length - 1]};
+}
+// najbliższy punkt na trasie: {lat, lng, d (m od startu), off (m od trasy)}
+function project(ll){
+  if(!geo) return null;
+  const kx = 111320 * Math.cos(ll.lat * Math.PI / 180), ky = 110540;
+  let best = null;
+  for(let i = 1; i < geo.all.length; i++){
+    const a = geo.all[i-1], b = geo.all[i];
+    const ax = (a[1] - ll.lng) * kx, ay = (a[0] - ll.lat) * ky, bx = (b[1] - ll.lng) * kx, by = (b[0] - ll.lat) * ky;
+    const dx = bx - ax, dy = by - ay, L2 = dx*dx + dy*dy;
+    const t = L2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy) / L2)) : 0;
+    const px = ax + t*dx, py = ay + t*dy, dd = px*px + py*py;
+    if(!best || dd < best.dd) best = {dd, i, t};
+  }
+  const a = geo.all[best.i-1], b = geo.all[best.i];
+  return {lat:a[0] + best.t*(b[0] - a[0]), lng:a[1] + best.t*(b[1] - a[1]), d:geo.cum[best.i-1] + best.t*(geo.cum[best.i] - geo.cum[best.i-1]), off:Math.sqrt(best.dd)};
+}
+// czas na kawałku trasy [d0, d1] z prędkościami dla każdego trybu
+function hoursBetween(d0, d1){
+  if(!geo) return 0; let h = 0;
+  for(let i = 1; i < geo.all.length; i++){
+    const lo = Math.max(d0, geo.cum[i-1]), hi = Math.min(d1, geo.cum[i]);
+    if(hi > lo) h += (hi - lo) / 1000 / speeds[geo.modes[i]];
+  }
+  return h;
+}
+const OFF_MAX = 300;   // dalej od trasy = znacznik "poza trasą"
+function placed(){
+  return marks.map(m => ({m, p:project(m)})).map(o => ({...o, on:!!(o.p && o.p.off <= OFF_MAX)}))
+    .sort((a, b) => (b.on - a.on) || (a.on ? a.p.d - b.p.d : 0));
+}
+function autoName(t){
+  const n = marks.filter(m => m.type === t).length + 1;
+  return (MK[t] || MK.inne).pl.split(' /')[0] + ' ' + n;
+}
+
+function renderMarks(){
+  markLayer.clearLayers(); markRefs.clear();
+  marks.forEach(m => {
+    const mk = L.marker([m.lat, m.lng], {icon:mkIcon(m.type), draggable:true, autoPan:true, zIndexOffset:800, bubblingMouseEvents:false}).addTo(markLayer);
+    mk.bindTooltip(esc(m.name || MK[m.type]?.pl), {direction:'top', className:'mktip'});
+    mk.on('click', () => { mk.closeTooltip(); markMenu(m, mk.getLatLng()); });
+    mk.on('dragend', ev => {
+      const ll = ev.target.getLatLng(), p = project(ll);
+      enqueue(async () => { const q = p && p.off <= OFF_MAX ? p : ll; m.lat = q.lat; m.lng = q.lng; });
+    });
+    markRefs.set(m.id, mk);
+  });
+}
+
+function markMenu(m, ll){
+  const isNew = !m;
+  const p = project(isNew ? ll : m);
+  const on = p && p.off <= OFF_MAX;
+  let type = m ? m.type : 'nocleg';
+  const el = document.createElement('div'); el.className = 'pmenu mkform';
+  el.innerHTML = `<b>${isNew ? 'Dodaj znacznik' : esc(m.name || MK[m.type].pl)}</b>
+    <span class="km">${on ? fmtKm(p.d) + ' km od startu' + (geo ? ' · ' + fmtH(hoursBetween(0, p.d)) + ' w drodze' : '') : 'poza trasą'}</span>
+    <div class="mkgrid">${Object.entries(MK).map(([k, v]) => `<button data-t="${k}" class="${k === type ? 'sel' : ''}"><i style="--c:${v.c}">${mkSvg(k)}</i>${v.pl}</button>`).join('')}</div>
+    <input class="nm" type="text" maxlength="60" placeholder="${esc(isNew ? autoName(type) : 'Nazwa')}" value="${esc(m ? m.name : '')}" aria-label="Nazwa znacznika">
+    <textarea class="nt" maxlength="500" placeholder="Notatka (np. pole namiotowe, cena, kontakt)" aria-label="Notatka">${esc(m ? m.note : '')}</textarea>
+    <div class="row">${isNew
+      ? `<button class="pri ok">Dodaj</button><button class="pt">Punkt trasy tutaj</button>`
+      : `<button class="pri ok">Zapisz</button><button class="del">Usuń</button>`}</div>`;
+  const nm = el.querySelector('.nm');
+  el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    type = b.dataset.t;
+    el.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('sel', x === b));
+    if(isNew) nm.placeholder = autoName(type);
+  });
+  el.querySelector('.ok').onclick = () => {
+    const name = nm.value.trim() || (isNew ? autoName(type) : (MK[type] || MK.inne).pl);
+    const note = el.querySelector('.nt').value.trim();
+    map.closePopup();
+    enqueue(async () => {
+      if(isNew){ const q = on ? p : ll; marks.push({id:'m' + Date.now().toString(36), lat:q.lat, lng:q.lng, type, name, note}); }
+      else Object.assign(m, {type, name, note});
+    });
+    if(isNew) toast(`Dodano znacznik „${name}”.`, 2500);
+  };
+  el.querySelector('.pt')?.addEventListener('click', () => { map.closePopup(); addPoint(ll); });
+  el.querySelector('.del')?.addEventListener('click', ev => {
+    if(!armButton(ev.currentTarget, 'Na pewno?')) return;
+    map.closePopup();
+    enqueue(async () => { marks = marks.filter(x => x !== m); });
+  });
+  L.DomEvent.disableClickPropagation(el);
+  L.popup({offset:[0, isNew ? -6 : -30], minWidth:250, maxWidth:300, autoPanPaddingTopLeft:[10, 80]}).setLatLng(isNew ? (on ? [p.lat, p.lng] : ll) : [m.lat, m.lng]).setContent(el).openOn(map);
+}
+
+function renderMarkList(){
+  const box = $('#markList');
+  if(!marks.length){ box.innerHTML = '<p class="muted" style="margin:0 4px">Dotknij trasy w dowolnym miejscu, żeby dodać znacznik, np. nocleg, wodę albo przeszkodę. Noclegi dzielą trasę na etapy dzienne.</p>'; return; }
+  const list = placed();
+  let html = list.map(({m, p, on}) => `<div class="tl mkrow" data-id="${esc(m.id)}" style="--c:${(MK[m.type] || MK.inne).c}"><span class="dot pin2">${mkSvg(m.type)}</span><span style="flex:1;min-width:0"><b>${esc(m.name)}</b><small class="note">${esc((MK[m.type] || MK.inne).pl)}${m.note ? ' · ' + esc(m.note) : ''}</small></span><span class="r num">${on ? fmtKm(p.d) + ' km' : '<small>poza trasą</small>'}</span></div>`).join('');
+  // etapy: start -> nocleg -> nocleg -> meta
+  const nights = list.filter(o => o.on && o.m.type === 'nocleg');
+  if(geo && nights.length){
+    const stops = [{d:0, name:'Start'}, ...nights.map(o => ({d:o.p.d, name:o.m.name})), {d:geo.total, name:'Meta'}];
+    const rows = [];
+    for(let i = 1; i < stops.length; i++){
+      const len = stops[i].d - stops[i-1].d;
+      if(i === stops.length - 1 && len < 50) continue;   // nocleg na samej mecie
+      rows.push(`<div class="stage"><b>Dzień ${i}</b><span>${esc(stops[i-1].name)} → ${esc(stops[i].name)}</span><span class="r num">${fmtKm(len)} km<small>${fmtH(hoursBetween(stops[i-1].d, stops[i].d))}</small></span></div>`);
+    }
+    html += `<div class="card stages">${rows.join('')}</div>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('.mkrow').forEach(r => r.onclick = () => {
+    const m = marks.find(x => x.id === r.dataset.id); if(!m) return;
+    if(!isWide()) sheet.classList.add('closed');
+    map.setView([m.lat, m.lng], Math.max(map.getZoom(), 14));
+    setTimeout(() => markMenu(m), isWide() ? 50 : 380);
+  });
+}
+
+function totals(){
+  const t = {water:0, land:0, portage:0};
+  segs.forEach(s => s && (t[s.mode] += s.dist));
+  const hours = t.water/1000/speeds.water + t.land/1000/speeds.land + t.portage/1000/speeds.portage;
+  return {t, total:t.water + t.land + t.portage, hours};
+}
+
+function renderStats(){
+  const {total, hours} = totals();
+  $('#sumKm').textContent = fmtKm(total);
+  $('#sumTime').textContent = fmtH(hours);
+  $('#segList').innerHTML = segs.length ? segs.map((s, i) => s ? `<div class="tl" style="--c:${COL[s.mode]}"><span class="dot">${ICON[s.mode]}</span><span><b>${i+1}. ${MODE_PL[s.mode]}</b><small>${s.pending ? 'liczę...' : s.approx ? '<em>linia prosta</em>' : s.direct ? (s.mode === 'portage' ? 'na przełaj' : 'na wprost po wodzie') : s.mode === 'water' ? 'po rzece' : 'po ścieżkach'}</small></span><span class="r num">${fmtKm(s.dist)} km<small>${fmtH(s.dist/1000/speeds[s.mode])}</small></span></div>` : '').join('')
+    : '<p class="muted" style="margin:0 4px">Brak odcinków. Postaw start i kolejne punkty na mapie.</p>';
+}
+
+/* ================= profil wysokości ================= */
+let elevT, elevKey = '', profile = null;
+function scheduleElev(){ clearTimeout(elevT); elevT = setTimeout(updateElev, 600); }
+function sampleRoute(n){
+  const all = [], modes = [];
+  segs.forEach(s => (s && Array.isArray(s.coords) ? s.coords : []).forEach(c => { if(Array.isArray(c) && isFinite(c[0]) && isFinite(c[1])){ all.push(c); modes.push(s.mode); } }));
+  if(all.length < 2) return null;
+  const cum = [0]; for(let i = 1; i < all.length; i++) cum.push(cum[i-1] + hav(all[i-1], all[i]));
+  const total = cum[cum.length - 1]; if(total < 50) return null;
+  const out = []; let j = 1;
+  for(let k = 0; k < n; k++){
+    const d = total * k / (n - 1);
+    while(j < all.length - 1 && cum[j] < d) j++;
+    const t = cum[j] === cum[j-1] ? 0 : (d - cum[j-1]) / (cum[j] - cum[j-1]);
+    out.push({d, lat:all[j-1][0] + t*(all[j][0] - all[j-1][0]), lng:all[j-1][1] + t*(all[j][1] - all[j-1][1]), m:modes[j]});
+  }
+  return out;
+}
+async function updateElev(){
+  try{ await updateElevInner(); }
+  catch(e){ console.error(e); profile = null; elevKey = ''; $('#elevChips').innerHTML = ''; $('#prof svg')?.remove(); $('#profEmpty').textContent = 'Profil: błąd (' + e.message + ')'; $('#profEmpty').style.display = 'grid'; }
+}
+async function updateElevInner(){
+  if(segs.some(s => s && s.pending)){ scheduleElev(); return; }   // trasa jeszcze się liczy - spróbuj za chwilę
+  const s = sampleRoute(100);
+  if(!s){ profile = null; elevKey = ''; drawProfile(); return; }
+  const key = s.map(p => p.lat.toFixed(4) + ',' + p.lng.toFixed(4)).join(';');
+  if(key === elevKey && profile) return drawProfile();
+  try{
+    const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${s.map(p => p.lat.toFixed(5)).join(',')}&longitude=${s.map(p => p.lng.toFixed(5)).join(',')}`);
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if(!Array.isArray(j.elevation)) throw new Error(j.reason || 'brak danych');
+    s.forEach((p, i) => p.e = j.elevation[i]);
+    if(s.some(p => typeof p.e !== 'number' || !isFinite(p.e))) throw new Error('niepełne dane wysokości');
+    profile = s; elevKey = key;
+  }catch(e){ profile = null; elevKey = ''; $('#elevChips').innerHTML = ''; $('#profEmpty').textContent = 'Nie udało się pobrać wysokości (' + e.message + ')'; $('#profEmpty').style.display = 'grid'; $('#prof svg')?.remove(); return; }
+  drawProfile();
+}
+function drawProfile(){
+  const box = $('#prof'); box.querySelector('svg')?.remove();
+  if(!profile){ $('#profEmpty').textContent = 'Profil pojawi się po narysowaniu trasy'; $('#profEmpty').style.display = 'grid'; $('#elevChips').innerHTML = ''; return; }
+  $('#profEmpty').style.display = 'none';
+  const W = box.clientWidth || 320, H = box.clientHeight || 130, pt = 14, pb = 16;
+  // model terenu ma ok. 90 m rozdzielczości, więc na rzece szumi - wygładzamy, a podejścia liczymy tylko na lądzie
+  const es = profile.map(p => p.e), K = 3;
+  const sm = es.map((e, i) => { let s = 0, n = 0; for(let j = Math.max(0, i-K); j <= Math.min(es.length - 1, i+K); j++){ s += es[j]; n++; } return s / n; });
+  let up = 0, down = 0, landPart = false;
+  for(let i = 1; i < sm.length; i++){ if(profile[i].m === 'water') continue; landPart = true; const d = sm[i] - sm[i-1]; d > 0 ? up += d : down -= d; }
+  const mn = Math.min(...sm), mx = Math.max(...sm), span = Math.max(20, mx - mn), lo = mn - span*0.1, hi = mx + span*0.1;
+  const total = profile[profile.length - 1].d;
+  const X = d => d / total * W, Y = e => pt + (1 - (e - lo) / (hi - lo)) * (H - pt - pb);
+  const line = profile.map((p, i) => (i ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(sm[i]).toFixed(1)).join('');
+  const strip = profile.slice(1).map((p, i) => `<rect x="${X(profile[i].d).toFixed(1)}" y="${H - 6}" width="${(X(p.d) - X(profile[i].d) + 0.6).toFixed(1)}" height="4" rx="1" fill="${COL[p.m]}"/>`).join('');
+  box.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Profil wysokości">
+    <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4" stop-opacity=".55"/><stop offset=".6" stop-color="#22d3ee" stop-opacity=".15"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line}L${W} ${H - pb}L0 ${H - pb}Z" fill="url(#pg)"/>
+    <path d="${line}" fill="none" stroke="#5eead4" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    ${strip}
+    <text x="4" y="${Y(mx) - 4}" fill="#a5c8d6" font-size="11" font-weight="700">${Math.round(mx)} m</text>
+    <text x="4" y="${Y(mn) + 13}" fill="#a5c8d6" font-size="11" font-weight="700">${Math.round(mn)} m</text>
+    ${placed().filter(o => o.on && o.p.d <= total).map(o => `<line x1="${X(o.p.d).toFixed(1)}" x2="${X(o.p.d).toFixed(1)}" y1="${pt - 2}" y2="${H - pb}" stroke="${(MK[o.m.type] || MK.inne).c}" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><circle cx="${X(o.p.d).toFixed(1)}" cy="${pt - 4}" r="4" fill="${(MK[o.m.type] || MK.inne).c}" stroke="#fff" stroke-width="1.5"/>`).join('')}
+    <line id="pcur" x1="0" x2="0" y1="${pt}" y2="${H - pb}" stroke="#fff" stroke-width="1.5" opacity="0"/>
+  </svg>`);
+  $('#elevChips').innerHTML = !landPart ? '' : `<span><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><b class="num">${Math.round(up)} m</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><b class="num">${Math.round(down)} m</b></span>`;
+}
+new ResizeObserver(() => profile && drawProfile()).observe($('#prof'));
+{
+  const box = $('#prof'), tip = $('#profTip');
+  const move = e => {
+    if(!profile) return;
+    const r = box.getBoundingClientRect(), x = Math.max(0, Math.min(r.width, e.clientX - r.left));
+    const total = profile[profile.length - 1].d, d = x / r.width * total;
+    let i = 0; while(i < profile.length - 1 && profile[i+1].d < d) i++;
+    const p = profile[i];
+    const cur = box.querySelector('#pcur'); if(cur){ cur.setAttribute('x1', x / r.width * (box.clientWidth)); cur.setAttribute('x2', x / r.width * (box.clientWidth)); cur.setAttribute('opacity', .8); }
+    tip.style.display = 'block'; tip.textContent = `${Math.round(p.e)} m n.p.m. · ${fmtKm(p.d)} km`;
+    tip.style.left = Math.min(r.width - tip.offsetWidth, Math.max(0, x - tip.offsetWidth / 2)) + 'px';
+    hoverDot.setLatLng([p.lat, p.lng]).addTo(map);
+  };
+  const leave = () => { tip.style.display = 'none'; map.removeLayer(hoverDot); box.querySelector('#pcur')?.setAttribute('opacity', 0); };
+  box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move);
+  box.addEventListener('pointerleave', leave); box.addEventListener('pointerup', e => { if(e.pointerType !== 'mouse') leave(); });
+}
+
+/* ================= UI: tryby, panel ================= */
+function setMode(m){
+  mode = m; store.set('mode', m);
+  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+}
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => { setMode(b.dataset.m); prefetch(); });
+setMode(mode);
+
+const sheet = $('#sheet');
+function toggleSheet(){ if(isWide()) return; sheet.classList.toggle('closed'); }
+$('#handle').onclick = toggleSheet; $('#head').onclick = toggleSheet;
+function measurePeek(){
+  const h = isWide() ? 0 : $('#handle').offsetHeight + $('#routeTitle').offsetHeight + $('#head').offsetHeight + $('.wave').offsetHeight + 2 + $('#modes').offsetHeight + ($('#navbox').classList.contains('on') ? $('#navbox').offsetHeight + 12 : 0);
+  document.body.style.setProperty('--peek', h + 'px');
+  document.querySelectorAll('.leaflet-bottom').forEach(el => el.style.bottom = isWide() ? '0' : (h + 14) + 'px');
+}
+new ResizeObserver(measurePeek).observe(sheet);
+addEventListener('resize', measurePeek);
+
+$('#undo').onclick = () => { if(!pts.length) return; enqueue(async () => { pts.pop(); segs.length = Math.max(0, pts.length - 1); }); };
+
+let confirmT;
+$('#newRoute').onclick = () => {
+  const b = $('#newRoute');
+  if(pts.length && !b.classList.contains('confirm')){
+    b.classList.add('confirm'); b.textContent = 'Na pewno?';
+    clearTimeout(confirmT); confirmT = setTimeout(() => { b.classList.remove('confirm'); b.textContent = 'Nowa trasa'; }, 3000);
+    return;
+  }
+  clearTimeout(confirmT); b.classList.remove('confirm'); b.textContent = 'Nowa trasa';
+  enqueue(async () => { pts = []; segs = []; marks = []; currentId = null; store.set('currentId', null); dirty = false; store.set('dirty', false); $('#routeName').value = ''; return 'clean'; });
+};
+
+[['spWater','water'],['spLand','land'],['spPortage','portage']].forEach(([id, m]) => {
+  const inp = $('#' + id); inp.value = speeds[m];
+  inp.oninput = () => { const v = parseFloat(inp.value.replace(',', '.')); if(v > 0){ speeds[m] = v; store.set('speeds', speeds); renderStats(); } };
+});
+
+// dotknięcie mapy przy otwartym menu tylko je zamyka, nie stawia punktu
+let popupJustClosed = false;
+map.on('popupclose', () => { popupJustClosed = true; setTimeout(() => popupJustClosed = false, 0); });
+map.on('click', e => { $('#searchBox').classList.remove('open'); if(popupJustClosed) return; addPoint(e.latlng); });
+
+// po zatrzymaniu mapy w trybie Woda rzeki z widocznego obszaru wczytują się w tle
+let preT;
+function prefetch(){ clearTimeout(preT); preT = setTimeout(() => {
+  if(mode !== 'water' || map.getZoom() < 11) return;
+  const b = map.getBounds(), bb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()];
+  const keys = tilesIn(bb);
+  if(keys.filter(k => !tileLines.has(k)).length > 16) return;
+  ensureTiles(keys, true).catch(() => {});
+}, 700); }
+map.on('moveend', prefetch);
+
+function fitPad(){
+  const peek = parseInt(getComputedStyle(document.body).getPropertyValue('--peek')) || 0;
+  return isWide() ? {paddingTopLeft:[420, 90], paddingBottomRight:[80, 40]} : {paddingTopLeft:[30, 90], paddingBottomRight:[76, peek + 30]};
+}
+$('#fitBtn').onclick = () => {
+  const all = [...segs.flatMap(s => s ? s.coords : []), ...pts.map(p => [p.lat, p.lng])];
+  importLayer.eachLayer(g => g.eachLayer && g.eachLayer(l => l.getLatLngs && all.push(...l.getLatLngs().map(x => [x.lat, x.lng]))));
+  if(all.length) map.fitBounds(L.latLngBounds(all), fitPad());
+  else toast('Nie ma jeszcze trasy do pokazania.');
+};
+
+/* ================= zapisane trasy ================= */
+// Lista (nazwa, dystans, data) leży w localStorage, a pełne trasy z geometrią w IndexedDB, bo potrafią być duże.
+let routesMeta = store.get('routesMeta', []);
+let currentId = store.get('currentId', null);
+let dirty = store.get('dirty', false);
+const defaultName = () => 'Trasa ' + new Date().toLocaleDateString('pl-PL');
+const fmtDate = t => new Date(t).toLocaleDateString('pl-PL', {day:'numeric', month:'short', year:'numeric'});
+$('#routeName').placeholder = defaultName();
+$('#routeName').value = routesMeta.find(r => r.id === currentId)?.name || '';
+$('#routeName').onkeydown = e => { if(e.key === 'Enter'){ drive.gesture(); saveRoute(); } };
+
+function armButton(btn, label, ms = 3000){
+  if(btn.dataset.armed){ return true; }
+  const orig = btn.textContent; btn.dataset.armed = '1'; btn.textContent = label; btn.classList.add('warn');
+  setTimeout(() => { if(btn.isConnected){ delete btn.dataset.armed; btn.textContent = orig; btn.classList.remove('warn'); } }, ms);
+  return false;
+}
+
+function renderRoutes(){
+  const cur = routesMeta.find(r => r.id === currentId);
+  const rt = $('#routeTitle'); rt.textContent = cur ? cur.name + (dirty ? ' (niezapisane zmiany)' : '') : ''; rt.classList.toggle('on', !!cur);
+  const box = $('#routeList');
+  if(!routesMeta.length){ box.innerHTML = '<p class="muted" style="margin:10px 4px 0">Nie masz jeszcze zapisanych tras. Narysuj trasę, nadaj jej nazwę i kliknij Zapisz.</p>'; return; }
+  box.innerHTML = routesMeta.map(r => `<div class="rt${r.id === currentId ? ' cur' : ''}"><div class="nm"><b>${esc(r.name)}</b><small>${fmtKm(r.dist)} km · ${r.n} pkt · ${fmtDate(r.updated)}${r.id === currentId && dirty ? ' · <i>niezapisane zmiany</i>' : ''}</small></div>${r.id === currentId ? '' : `<button class="open" data-id="${esc(r.id)}">Otwórz</button>`}<button class="del" data-id="${esc(r.id)}" aria-label="Usuń trasę">Usuń</button></div>`).join('');
+  box.querySelectorAll('.open').forEach(b => b.onclick = () => openRoute(b.dataset.id, b));
+  box.querySelectorAll('.del').forEach(b => b.onclick = () => deleteRoute(b.dataset.id, b));
+}
+
+async function saveRoute(){
+  if(!segs.length){ toast('Najpierw narysuj trasę (co najmniej dwa punkty).'); return; }
+  if(pending){ toast('Poczekaj chwilę, trasa jeszcze się liczy.'); return; }
+  const name = ($('#routeName').value.trim() || defaultName()).slice(0, 60);
+  const cur = routesMeta.find(r => r.id === currentId);
+  // ta sama nazwa = nadpisanie bieżącej trasy, inna nazwa = nowa trasa
+  const id = cur && cur.name === name ? cur.id : 'r' + Date.now().toString(36);
+  const ok = await idb.put('route:' + id, {name, pts, segs, marks, saved:Date.now()});
+  if(ok == null){ toast('Nie udało się zapisać trasy w przeglądarce.'); return; }
+  const meta = {...(routesMeta.find(r => r.id === id) || {}), id, name, dist:totals().total, n:pts.length, updated:Date.now()};
+  routesMeta = [meta, ...routesMeta.filter(r => r.id !== id)];
+  store.set('routesMeta', routesMeta);
+  currentId = id; store.set('currentId', id);
+  dirty = false; store.set('dirty', false);
+  $('#routeName').value = name;
+  renderRoutes();
+  toast(cur && cur.id === id ? `Zaktualizowano trasę „${name}”.` : `Zapisano trasę „${name}”.`);
+  drive.soon();
+}
+$('#saveRouteBtn').onclick = () => { drive.gesture(); saveRoute(); };
+
+async function openRoute(id, btn){
+  if(pts.length && dirty && !armButton(btn, 'Zastąpić?')){ toast('Bieżąca trasa ma niezapisane zmiany. Kliknij jeszcze raz, żeby ją zastąpić, albo najpierw ją zapisz.'); return; }
+  const r = await idb.get('route:' + id);
+  if(!r || !Array.isArray(r.pts) || !Array.isArray(r.segs)){ toast('Nie znaleziono danych tej trasy w przeglądarce.'); return; }
+  enqueue(async () => {
+    pts = r.pts; segs = r.segs; marks = Array.isArray(r.marks) ? r.marks : []; currentId = id; store.set('currentId', id); dirty = false; store.set('dirty', false);
+    $('#routeName').value = r.name;
+    const all = segs.flatMap(s => s.coords || []);
+    if(all.length) map.fitBounds(L.latLngBounds(all), fitPad());
+    return 'clean';
+  });
+}
+
+async function deleteRoute(id, btn){
+  if(!armButton(btn, 'Na pewno?')) return;
+  await idb.del('route:' + id);
+  const gone = routesMeta.find(r => r.id === id), name = gone?.name;
+  if(gone?.driveId) drive.tomb(gone.driveId);
+  routesMeta = routesMeta.filter(r => r.id !== id); store.set('routesMeta', routesMeta);
+  if(currentId === id){ currentId = null; store.set('currentId', null); }
+  renderRoutes();
+  toast(`Usunięto trasę „${name}”. Trasa na mapie zostaje, możesz ją zapisać ponownie.`);
+  drive.soon();
+}
+
+
+/* ================= Dysk Google ================= */
+// Trasy leżą lokalnie (działa bez zasięgu), a po połączeniu każda trasa ma kopię jako plik JSON w folderze "Pathfinder" na Dysku.
+// Uprawnienie drive.file: apka widzi tylko pliki, które sama utworzyła.
+const GOOGLE_CLIENT_ID = '';
+const drive = (() => {
+  const API = 'https://www.googleapis.com/drive/v3', UP = 'https://www.googleapis.com/upload/drive/v3';
+  const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  let st = store.get('drive', null);          // {email, folderId, lastSync} gdy połączono
+  let tok = store.get('driveTok', null);      // {t, exp}
+  let tombs = store.get('driveTomb', []);     // id plików do usunięcia z Dysku
+  let client = null, busy = false, again = false, err = '', pendingAuth = null, soonT;
+  const card = $('#driveCard');
+  const valid = () => tok && tok.exp > Date.now() + 60000;
+  const saveSt = () => store.set('drive', st);
+
+  function loadGis(){
+    if(window.google?.accounts?.oauth2) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+      sc.onload = ok; sc.onerror = () => no(new Error('brak połączenia z Google')); document.head.appendChild(sc);
+    });
+  }
+  function initClient(){
+    if(client || !window.google?.accounts?.oauth2) return;
+    client = google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID, scope:SCOPE, callback:r => {
+      const cb = pendingAuth; pendingAuth = null;
+      if(r.error || !r.access_token){ cb?.(new Error(r.error_description || r.error || 'odmowa dostępu')); return; }
+      tok = {t:r.access_token, exp:Date.now() + (r.expires_in || 3600) * 1000}; store.set('driveTok', tok);
+      cb?.(null);
+    }, error_callback:e => { const cb = pendingAuth; pendingAuth = null; cb?.(new Error(e.type === 'popup_closed' ? 'okno logowania zamknięte' : (e.message || e.type))); }});
+  }
+  // okno logowania Google wolno otworzyć tylko w reakcji na dotknięcie, więc to wołamy prosto z kliknięcia
+  function auth(first){
+    initClient();
+    if(!client) return Promise.reject(new Error('biblioteka Google się nie wczytała'));
+    return new Promise((ok, no) => {
+      pendingAuth = e => e ? no(e) : ok();
+      client.requestAccessToken(first ? {prompt:'consent'} : {prompt:'', login_hint:st?.email || undefined});
+    });
+  }
+  async function api(url, opt = {}){
+    if(!valid()) throw Object.assign(new Error('trzeba odświeżyć połączenie'), {auth:true});
+    const r = await fetch(url, {...opt, headers:{Authorization:'Bearer ' + tok.t, ...(opt.headers || {})}});
+    if(r.status === 401){ tok = null; store.set('driveTok', null); throw Object.assign(new Error('trzeba odświeżyć połączenie'), {auth:true}); }
+    if(r.status === 404 && opt.method === 'DELETE') return null;
+    if(!r.ok){ let m = 'HTTP ' + r.status; try{ m = (await r.json()).error?.message || m; }catch(e){} throw new Error(m); }
+    return r.status === 204 ? null : (opt.raw ? r : r.json());
+  }
+  const q = s => encodeURIComponent(s);
+  async function folder(){
+    if(st.folderId){
+      try{ const f = await api(`${API}/files/${st.folderId}?fields=id,trashed`); if(!f.trashed) return st.folderId; }catch(e){ if(e.auth) throw e; }
+    }
+    const l = await api(`${API}/files?q=${q("mimeType='application/vnd.google-apps.folder' and name='Pathfinder' and trashed=false")}&fields=files(id)&spaces=drive`);
+    st.folderId = l.files[0]?.id || (await api(`${API}/files?fields=id`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:'Pathfinder', mimeType:'application/vnd.google-apps.folder'})})).id;
+    saveSt(); return st.folderId;
+  }
+  function multipart(meta, data){
+    const b = 'pf' + Math.random().toString(36).slice(2);
+    return {headers:{'Content-Type':'multipart/related; boundary=' + b},
+      body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(data)}\r\n--${b}--`};
+  }
+  const fileName = n => (n.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'trasa') + '.json';
+
+  async function sync(){
+    if(!st) return;
+    if(busy){ again = true; return; }
+    busy = true; err = ''; ui();
+    try{
+      const fid = await folder();
+      for(const id of [...tombs]){ await api(`${API}/files/${id}`, {method:'DELETE'}); tombs = tombs.filter(x => x !== id); store.set('driveTomb', tombs); }
+      const remote = []; let page = '';
+      do{
+        const l = await api(`${API}/files?q=${q(`'${fid}' in parents and trashed=false`)}&fields=nextPageToken,files(id,name,appProperties)&pageSize=1000${page ? '&pageToken=' + page : ''}`);
+        remote.push(...l.files.filter(f => f.appProperties?.pfId)); page = l.nextPageToken;
+      }while(page);
+      const byPf = new Map(remote.map(f => [f.appProperties.pfId, f]));
+      let changedOpen = false;
+      // lokalne: wyślij nowe i zmienione, usuń te skasowane na innym urządzeniu
+      for(const m of [...routesMeta]){
+        const f = byPf.get(m.id);
+        if(!f && m.driveId){ await idb.del('route:' + m.id); routesMeta = routesMeta.filter(r => r.id !== m.id); if(m.id === currentId){ currentId = null; store.set('currentId', null); } continue; }
+        const rUpd = f ? +f.appProperties.updated || 0 : -1;
+        if(!f || m.updated > rUpd + 1000){
+          const data = await idb.get('route:' + m.id); if(!data) continue;
+          const meta = {name:fileName(m.name), mimeType:'application/json', appProperties:{pfId:m.id, updated:String(m.updated)}};
+          const body = {format:'pathfinder-route', version:1, id:m.id, name:m.name, updated:m.updated, dist:m.dist, n:m.n, pts:data.pts, segs:data.segs, marks:data.marks || []};
+          const res = f
+            ? await api(`${UP}/files/${f.id}?uploadType=multipart&fields=id`, {method:'PATCH', ...multipart(meta, body)})
+            : await api(`${UP}/files?uploadType=multipart&fields=id`, {method:'POST', ...multipart({...meta, parents:[fid]}, body)});
+          m.driveId = res.id;
+        }else if(rUpd > m.updated + 1000){
+          await pull(f, m); if(m.id === currentId && !dirty) changedOpen = true;
+        }else m.driveId = f.id;
+        byPf.delete(m.id);
+      }
+      // zdalne, których tu nie ma: pobierz
+      for(const f of byPf.values()){ const m = {id:f.appProperties.pfId}; if(await pull(f, m)) routesMeta.push(m); }
+      routesMeta.sort((a, b) => b.updated - a.updated);
+      store.set('routesMeta', routesMeta);
+      st.lastSync = Date.now(); saveSt();
+      renderRoutes();
+      if(changedOpen){ const r = await idb.get('route:' + currentId); if(r) enqueue(async () => { pts = r.pts; segs = r.segs; marks = r.marks || []; $('#routeName').value = r.name; return 'clean'; }); }
+    }catch(e){ console.error(e); err = e.auth ? 'auth' : e.message; }
+    busy = false; ui();
+    if(again){ again = false; sync(); }
+  }
+  async function pull(f, m){
+    const d = await api(`${API}/files/${f.id}?alt=media`);
+    if(!d || !Array.isArray(d.pts) || !Array.isArray(d.segs)) return false;
+    await idb.put('route:' + m.id, {name:d.name, pts:d.pts, segs:d.segs, marks:d.marks || [], saved:d.updated});
+    Object.assign(m, {name:d.name, dist:d.dist || 0, n:d.n || d.pts.length, updated:+f.appProperties.updated || d.updated || Date.now(), driveId:f.id});
+    return true;
+  }
+
+  function ui(){
+    if(!GOOGLE_CLIENT_ID){ card.hidden = true; return; }
+    card.hidden = false;
+    const s = $('#driveState'), b = $('#driveBtn');
+    card.classList.toggle('syncing', busy);
+    $('#driveOff').hidden = !st;
+    s.classList.toggle('err', !!err && err !== 'auth');
+    if(!st){ s.textContent = 'Trasy są zapisane tylko w tej przeglądarce. Połącz, żeby mieć kopię na Dysku i na innych urządzeniach.'; b.textContent = 'Połącz z Dyskiem Google'; return; }
+    b.textContent = 'Synchronizuj teraz';
+    if(busy){ s.textContent = 'Synchronizuję...'; return; }
+    if(err === 'auth' || !valid()){ s.textContent = (st.email ? st.email + ' · ' : '') + 'dotknij Synchronizuj, żeby odświeżyć połączenie'; return; }
+    if(err){ s.textContent = 'Nie udało się zsynchronizować: ' + err; return; }
+    s.textContent = (st.email ? st.email + ' · ' : '') + (st.lastSync ? 'ostatnio ' + new Date(st.lastSync).toLocaleString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : 'połączono');
+  }
+
+  $('#driveBtn').onclick = async () => {
+    const first = !st;
+    if(!valid() || first){
+      try{ await auth(first); }
+      catch(e){ err = e.message; ui(); toast('Dysk Google: ' + e.message); return; }
+    }
+    if(first){
+      st = {email:'', folderId:null, lastSync:0}; saveSt();
+      try{ st.email = (await api(`${API}/about?fields=user(emailAddress)`)).user.emailAddress; saveSt(); }catch(e){}
+      toast('Połączono z Dyskiem Google. Trasy będą w folderze „Pathfinder”.');
+    }
+    sync();
+  };
+  $('#driveOff').onclick = e => {
+    if(!armButton(e.currentTarget, 'Na pewno?')) return;
+    try{ if(tok && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(tok.t, () => {}); }catch(x){}
+    st = null; tok = null; err = ''; saveSt(); store.set('driveTok', null);
+    routesMeta.forEach(m => delete m.driveId); store.set('routesMeta', routesMeta);
+    ui(); toast('Rozłączono. Trasy zostały w telefonie, a ich kopie na Dysku w folderze „Pathfinder”.');
+  };
+
+  if(GOOGLE_CLIENT_ID){
+    loadGis().then(initClient).catch(() => {});
+    addEventListener('online', () => valid() && sync());
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && st && valid() && Date.now() - (st.lastSync || 0) > 60000) sync(); });
+    if(st && valid()) setTimeout(sync, 1500);
+  }
+  ui();
+  return {
+    // przy zapisie odśwież uprawnienie od razu w kliknięciu, bo później przeglądarka zablokuje okienko Google
+    gesture(){ if(GOOGLE_CLIENT_ID && st && !valid() && client) auth(false).then(() => setTimeout(sync, 800)).catch(e => { err = 'auth'; ui(); }); },
+    soon(){ if(!st) return; clearTimeout(soonT); soonT = setTimeout(() => valid() ? sync() : ui(), 400); },
+    tomb(id){ tombs.push(id); store.set('driveTomb', tombs); }
+  };
+})();
+
+$('#routesBtn').onclick = () => {
+  sheet.classList.remove('closed');
+  setTimeout(() => { $('#routesH').scrollIntoView({behavior:'smooth', block:'start'}); $('#routeName').focus({preventScroll:true}); }, 320);
+};
+renderRoutes();
+
+/* ================= GPX ================= */
+function exportGpx(){
+  if(segs.length === 0){ toast('Najpierw narysuj trasę (co najmniej dwa punkty).'); return; }
+  const {total, hours} = totals();
+  const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const name = routesMeta.find(r => r.id === currentId)?.name || `Pathfinder ${stamp}`;
+  const coords = [];
+  segs.forEach(s => s.coords.forEach(c => { const l = coords[coords.length - 1]; if(!l || hav(l, c) > 0.5) coords.push(c); }));
+  const wpt = pts.map((p, k) => `  <wpt lat="${p.lat.toFixed(6)}" lon="${p.lng.toFixed(6)}"><name>${k === 0 ? 'Start' : k === pts.length - 1 ? 'Meta' : 'Punkt ' + k}</name>${k ? `<desc>${MODE_PL[p.mode]}</desc>` : ''}</wpt>`).join('\n');
+  const mwpt = marks.map(m => `  <wpt lat="${m.lat.toFixed(6)}" lon="${m.lng.toFixed(6)}"><name>${esc(m.name)}</name>${m.note ? `<desc>${esc(m.note)}</desc>` : ''}<sym>${(MK[m.type] || MK.inne).sym}</sym><type>${esc((MK[m.type] || MK.inne).pl)}</type></wpt>`).join('\n');
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Tomek's Pathfinder" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>${esc(name)}</name><desc>${fmtKm(total)} km, ok. ${fmtH(hours)}</desc><time>${d.toISOString()}</time></metadata>
+${wpt}${mwpt ? '\n' + mwpt : ''}
+  <trk><name>${esc(name)}</name><trkseg>
+${coords.map(c => `    <trkpt lat="${c[0].toFixed(6)}" lon="${c[1].toFixed(6)}"/>`).join('\n')}
+  </trkseg></trk>
+</gpx>`;
+  const url = URL.createObjectURL(new Blob([gpx], {type:'application/gpx+xml'}));
+  const a = document.createElement('a'); a.href = url; a.download = (name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'pathfinder') + '.gpx';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast('Zapisano plik GPX.');
+}
+$('#exportBtn').onclick = exportGpx;
+
+const imports = [];
+function openGpx(){ $('#gpxIn').click(); }
+$('#gpxBtn').onclick = openGpx; $('#importBtn2').onclick = openGpx;
+$('#gpxIn').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  const bounds = [];
+  for(const f of files){
+    try{
+      const doc = new DOMParser().parseFromString(await f.text(), 'application/xml');
+      const lines = [...doc.querySelectorAll('trkseg, rte')].map(s => [...s.querySelectorAll('trkpt, rtept')].map(p => [+p.getAttribute('lat'), +p.getAttribute('lon')]).filter(c => isFinite(c[0]) && isFinite(c[1])));
+      const good = lines.filter(l => l.length > 1);
+      if(!good.length){ toast(`${f.name}: brak śladu w pliku.`); continue; }
+      const group = L.layerGroup(good.map(l => L.polyline(l, {color:'#c084fc', weight:4, opacity:.9, interactive:false, lineCap:'round'}))).addTo(importLayer);
+      const name = doc.querySelector('trk > name, rte > name, metadata > name')?.textContent || f.name;
+      imports.push({name, dist:good.reduce((s, l) => s + lineLen(l), 0), group});
+      good.forEach(l => bounds.push(...l));
+    }catch(err){ toast(`${f.name}: nie udało się odczytać (${err.message}).`); }
+  }
+  renderImports();
+  if(bounds.length) map.fitBounds(L.latLngBounds(bounds), fitPad());
+};
+function renderImports(){
+  const tot = imports.reduce((s, i) => s + i.dist, 0);
+  $('#impList').innerHTML = imports.length ? `<p class="muted" style="margin:12px 4px 4px">Wczytane ślady (fioletowe, podgląd): ${imports.length}, razem ${fmtKm(tot)} km</p>` +
+    imports.map((im, i) => `<div class="imp"><i></i><span>${esc(im.name)}</span><span class="num">${fmtKm(im.dist)} km</span><button data-i="${i}">usuń</button></div>`).join('') : '';
+  $('#impList').querySelectorAll('button').forEach(b => b.onclick = () => { const im = imports.splice(+b.dataset.i, 1)[0]; importLayer.removeLayer(im.group); renderImports(); });
+}
+
+/* ================= punkty z OSM ================= */
+const POI = [
+  {k:'weir',     l:'Jaz',              g:'J',  c:'#e5484d', t:x => x.waterway === 'weir'},
+  {k:'dam',      l:'Zapora',           g:'Z',  c:'#a51d2d', t:x => x.waterway === 'dam'},
+  {k:'lock',     l:'Śluza',            g:'Ś',  c:'#f2711c', t:x => x.waterway === 'lock_gate' || x.lock === 'yes'},
+  {k:'rapids',   l:'Bystrze',          g:'B',  c:'#e8a317', t:x => x.waterway === 'rapids'},
+  {k:'fall',     l:'Wodospad',         g:'W',  c:'#8e4ec6', t:x => x.waterway === 'waterfall'},
+  {k:'putin',    l:'Wodowanie / slip', g:'K',  c:'#2b7fff', t:x => x.leisure === 'slipway' || /put_in|egress/.test(x.canoe || '')},
+  {k:'camp',     l:'Kemping / biwak',  g:'C',  c:'#1f9d55', t:x => x.tourism === 'camp_site'},
+  {k:'hut',      l:'Schronisko',       g:'H',  c:'#8a5a2b', t:x => /hut/.test(x.tourism || '')},
+  {k:'shelter',  l:'Wiata',            g:'w',  c:'#4f8a5b', t:x => x.amenity === 'shelter' && x.shelter_type !== 'public_transport'}
+];
+$('#legend').innerHTML = POI.map(p => `<span><i class="poi" style="background:${p.c}">${p.g}</i>${p.l}</span>`).join('');
+
+let poiOn = false, poiTimer, poiLastKey = '';
+$('#poiBtn').onclick = () => {
+  poiOn = !poiOn; $('#poiBtn').classList.toggle('on', poiOn);
+  if(poiOn){ poiLayer.addTo(map); loadPoi(); } else { map.removeLayer(poiLayer); poiLastKey = ''; }
+};
+map.on('moveend', () => { if(poiOn){ clearTimeout(poiTimer); poiTimer = setTimeout(loadPoi, 600); } });
+
+async function loadPoi(){
+  if(!poiOn) return;
+  if(map.getZoom() < 11){ toast('Przybliż mapę, żeby pokazać jazy, śluzy i kempingi.'); return; }
+  const b = map.getBounds();
+  const bb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(3)).join(',');
+  if(bb === poiLastKey) return;
+  poiLastKey = bb;
+  status('punkty z OSM...', true);
+  const q = `[out:json][timeout:40];(nwr["waterway"~"^(weir|dam|lock_gate|rapids|waterfall)$"](${bb});nwr["lock"="yes"](${bb});nwr["leisure"="slipway"](${bb});nwr["canoe"](${bb});nwr["tourism"~"^(camp_site|wilderness_hut|alpine_hut)$"](${bb});nwr["amenity"="shelter"]["shelter_type"~"^(lean_to|basic_hut|picnic_shelter|weather_shelter|rock_shelter)$"](${bb}););out center 900;`;
+  try{
+    const data = await overpass(q);
+    if(bb !== poiLastKey) return;
+    poiLayer.clearLayers();
+    for(const el of data.elements || []){
+      const tg = el.tags || {}, lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
+      const p = POI.find(p => p.t(tg));
+      if(!p || lat == null) continue;
+      if(p.k === 'shelter' && map.getZoom() < 14) continue; // wiat jest bardzo dużo - pokazuj dopiero z bliska
+      L.marker([lat, lon], {icon:L.divIcon({className:'', html:`<div class="poi" style="background:${p.c}">${p.g}</div>`, iconSize:[26,26], iconAnchor:[13,13]})})
+        .bindPopup(`<b>${p.l}</b>${tg.name ? '<br>' + esc(tg.name) : ''}${tg.description ? '<br><span class="muted">' + esc(tg.description) + '</span>' : ''}<br><a href="https://www.openstreetmap.org/${el.type}/${el.id}" target="_blank" rel="noopener">otwórz w OSM</a>`)
+        .addTo(poiLayer);
+    }
+  }catch(e){ poiLastKey = ''; toast('Nie udało się pobrać punktów z OSM (' + e.message + ').'); }
+  if(!pending) status('', false);
+}
+
+/* ================= wyszukiwarka ================= */
+$('#searchBtn').onclick = () => { const s = $('#searchBox'); s.classList.toggle('open'); if(s.classList.contains('open')) $('#searchIn').focus(); };
+let searchT;
+$('#searchIn').oninput = () => { clearTimeout(searchT); searchT = setTimeout(doSearch, 450); };
+$('#searchIn').onkeydown = e => { if(e.key === 'Enter'){ clearTimeout(searchT); doSearch(); } if(e.key === 'Escape') $('#searchBox').classList.remove('open'); };
+async function doSearch(){
+  const q = $('#searchIn').value.trim(), box = $('#searchRes');
+  if(q.length < 3){ box.innerHTML = ''; return; }
+  try{
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=pl&q=' + encodeURIComponent(q));
+    const res = await r.json();
+    box.innerHTML = res.length ? res.map((x, i) => `<button data-i="${i}">${esc(x.display_name)}</button>`).join('') : '<div class="muted">Nic nie znaleziono.</div>';
+    box.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const x = res[+b.dataset.i], bb = x.boundingbox.map(Number);
+      map.fitBounds([[bb[0], bb[2]], [bb[1], bb[3]]], {...fitPad(), maxZoom:14});
+      $('#searchBox').classList.remove('open');
+    });
+  }catch(e){ box.innerHTML = '<div class="muted">Wyszukiwarka niedostępna.</div>'; }
+}
+
+/* ================= GPS ================= */
+let gpsWatch = null, gpsMarker = null, gpsCircle = null, gpsLast = null, follow = true;
+map.on('dragstart', () => { follow = false; });
+$('#gpsBtn').onclick = () => {
+  if(gpsWatch !== null && !follow && gpsLast){ follow = true; map.setView(gpsLast, Math.max(map.getZoom(), 15)); return; }
+  if(gpsWatch !== null){ stopGps(); return; }
+  if(!navigator.geolocation){ toast('Ta przeglądarka nie udostępnia lokalizacji.'); return; }
+  follow = true; $('#gpsBtn').classList.add('on'); status('szukam GPS...', true);
+  gpsWatch = navigator.geolocation.watchPosition(onPos, err => { toast('Brak dostępu do lokalizacji: ' + err.message); stopGps(); }, {enableHighAccuracy:true, maximumAge:5000, timeout:30000});
+};
+function stopGps(){
+  if(gpsWatch !== null) navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch = null; gpsLast = null; $('#gpsBtn').classList.remove('on');
+  if(gpsMarker){ map.removeLayer(gpsMarker); map.removeLayer(gpsCircle); gpsMarker = gpsCircle = null; }
+  $('#navbox').classList.remove('on'); measurePeek(); if(!pending) status('', false);
+}
+function onPos(p){
+  const ll = [p.coords.latitude, p.coords.longitude], first = !gpsMarker;
+  if(first){
+    gpsCircle = L.circle(ll, {radius:p.coords.accuracy, color:'#22d3ee', weight:1, fillOpacity:.1, interactive:false}).addTo(map);
+    gpsMarker = L.marker(ll, {icon:L.divIcon({className:'', html:'<div class="me"></div>', iconSize:[20,20], iconAnchor:[10,10]}), interactive:false, zIndexOffset:1000}).addTo(map);
+    if(!pending) status('', false);
+  }else{ gpsMarker.setLatLng(ll); gpsCircle.setLatLng(ll).setRadius(p.coords.accuracy); }
+  gpsLast = ll;
+  if(first || follow) map.setView(ll, first ? Math.max(map.getZoom(), 15) : map.getZoom(), {animate:!first});
+  updateNav(ll);
+}
+function updateNav(ll){
+  const nb = $('#navbox');
+  if(!segs.length){ nb.classList.remove('on'); measurePeek(); return; }
+  const kx = Math.cos(ll[0]*R) * 111320, ky = 110540;
+  let best = null, cum = 0;
+  segs.forEach((s, si) => {
+    for(let i = 1; i < s.coords.length; i++){
+      const A = s.coords[i-1], B = s.coords[i], len = hav(A, B);
+      const ax = (A[1]-ll[1])*kx, ay = (A[0]-ll[0])*ky, dx = (B[1]-A[1])*kx, dy = (B[0]-A[0])*ky, L2 = dx*dx + dy*dy;
+      const t = L2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy) / L2)) : 0;
+      const d = Math.hypot(ax + t*dx, ay + t*dy);
+      if(!best || d < best.d) best = {d, done:cum + t*len, si};
+      cum += len;
+    }
+  });
+  if(!best){ nb.classList.remove('on'); measurePeek(); return; }
+  const {total} = totals();
+  let before = 0; for(let i = 0; i < best.si; i++) before += segs[i].dist;
+  const cur = segs[best.si], restCur = cur.dist - (best.done - before);
+  let hrs = restCur/1000/speeds[cur.mode];
+  for(let i = best.si + 1; i < segs.length; i++) hrs += segs[i].dist/1000/speeds[segs[i].mode];
+  nb.innerHTML = `<span><b>${fmtKm(best.done)} km</b><div>PRZEBYTE</div></span><span><b>${fmtKm(total - best.done)} km</b><div>DO METY</div></span><span><b>${fmtH(hrs)}</b><div>POZOSTAŁO</div></span><span><b>${best.d < 1000 ? Math.round(best.d) + ' m' : fmtKm(best.d) + ' km'}</b><div>OD TRASY</div></span>`;
+  nb.classList.add('on'); measurePeek();
+}
+
+/* ================= start ================= */
+render();
+measurePeek();
+if(brokenSegs.length){
+  enqueue(async () => { for(const i of brokenSegs) if(pts[i + 1]) segs[i] = await computeSeg(i); return 'clean'; });
+}else if(segs.length) scheduleElev();
+prefetch();
+// tryb aplikacji na telefonie: pliki apki trzymane w pamięci, żeby startowała bez zasięgu
+if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
+}
+</script>
+</body>
+</html>
