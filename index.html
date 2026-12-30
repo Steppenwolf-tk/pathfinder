@@ -170,6 +170,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .pmenu button.del{background:rgba(251,113,133,.16);color:#fecdd3}
 .muted{color:var(--ink2);font-size:13px}
 path.pf-hit{cursor:grab}
+#undo.off{opacity:.4}
 .leaflet-tooltip.mktip{background:#062a3c;color:var(--ink);border:1px solid rgba(94,234,212,.35);border-radius:10px;font:700 12px Manrope,sans-serif;padding:4px 9px;box-shadow:0 6px 16px rgba(2,12,22,.45)}
 .leaflet-tooltip-top.mktip::before{border-top-color:#062a3c}
 .mk{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--c);border:2.5px solid #fff;box-shadow:0 5px 14px rgba(3,20,33,.5);display:grid;place-items:center}
@@ -309,7 +310,7 @@ path.pf-hit{cursor:grab}
     <button class="mode" data-m="water" style="--c:var(--water)"><svg class="i" viewBox="0 0 24 24"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>Woda</button>
     <button class="mode" data-m="land" style="--c:var(--land)"><svg class="i" viewBox="0 0 24 24"><path d="M3 19l6-10 4 6 2.5-3.5L21 19z"/></svg>Ląd</button>
     <button class="mode" data-m="portage" style="--c:var(--portage)"><svg class="i" viewBox="0 0 24 24"><path d="M4 19c1-7 6-11 12-11"/><path d="M13 4.5L16.5 8 13 11.5"/></svg>Przenoska</button>
-    <button id="undo" aria-label="Cofnij ostatni punkt" title="Cofnij"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button id="undo" aria-label="Cofnij ostatnią zmianę" title="Cofnij ostatnią zmianę (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   </div>
   <div id="more">
     <h3 id="routesH">MOJE TRASY</h3>
@@ -846,9 +847,16 @@ async function landSeg(m, a, b){
 
 /* kolejka - kliknięcia liczą się po kolei */
 let chain = Promise.resolve(), pending = 0;
-function enqueue(fn){
+// Historia do cofania: przed każdą zmianą zapamiętujemy stan (punkty, odcinki, znaczniki), ostatnie 40 kroków.
+const undoStack = [];
+const snap = () => JSON.stringify({pts, segs, marks, autoHide, currentId, name:$('#routeName').value});
+function enqueue(fn, noUndo = false){
   pending++; status('liczę...', true);
-  chain = chain.then(fn).then(res => { if(res !== 'clean'){ dirty = pts.length > 0; store.set('dirty', dirty); } })
+  let before = null;
+  chain = chain.then(() => { if(!noUndo) before = snap(); return fn(); }).then(res => {
+    if(before !== null && snap() !== before){ undoStack.push(before); if(undoStack.length > 40) undoStack.shift(); }
+    if(res !== 'clean'){ dirty = pts.length > 0; store.set('dirty', dirty); }
+  })
     .catch(e => { console.error(e); toast('Błąd: ' + e.message); })
     .finally(() => { if(--pending === 0){ status('', false); scheduleElev(); scheduleAuto(); } save(); render(); renderRoutes(); });
 }
@@ -993,6 +1001,7 @@ function render(){
   });
   renderStats();
   renderMarkList();
+  $('#undo').classList.toggle('off', !undoStack.length);
   const h = $('#hint');
   h.textContent = pts.length === 0 ? 'Wybierz tryb i dotknij mapy, aby postawić start' : 'Dotykaj mapy, aby prowadzić trasę dalej';
   h.style.opacity = pts.length > 1 ? 0 : 1;
@@ -1474,7 +1483,17 @@ function measurePeek(){
 new ResizeObserver(measurePeek).observe(sheet);
 addEventListener('resize', measurePeek);
 
-$('#undo').onclick = () => { if(!pts.length) return; enqueue(async () => { pts.pop(); segs.length = Math.max(0, pts.length - 1); }); };
+$('#undo').onclick = () => enqueue(async () => {
+  const st = undoStack.pop();
+  if(!st){ toast('Nie ma już nic do cofnięcia.'); return 'clean'; }
+  const o = JSON.parse(st);
+  map.closePopup();
+  pts = o.pts; segs = o.segs; marks = o.marks; autoHide = o.autoHide || [];
+  currentId = o.currentId; store.set('currentId', currentId); $('#routeName').value = o.name;
+}, true);
+document.addEventListener('keydown', e => {
+  if((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')){ e.preventDefault(); $('#undo').click(); }
+});
 
 let confirmT;
 $('#newRoute').onclick = () => {
@@ -1697,7 +1716,7 @@ const drive = (() => {
       store.set('routesMeta', routesMeta);
       st.lastSync = Date.now(); saveSt();
       renderRoutes();
-      if(changedOpen){ const r = await idb.get('route:' + currentId); if(r) enqueue(async () => { pts = r.pts; segs = r.segs; marks = r.marks || []; autoPts = r.auto || null; autoHide = r.autoHide || []; $('#routeName').value = r.name; return 'clean'; }); }
+      if(changedOpen){ const r = await idb.get('route:' + currentId); if(r) enqueue(async () => { pts = r.pts; segs = r.segs; marks = r.marks || []; autoPts = r.auto || null; autoHide = r.autoHide || []; $('#routeName').value = r.name; return 'clean'; }, true); }
     }catch(e){ console.error(e); err = e.auth ? 'auth' : e.message; }
     busy = false; ui();
     if(again){ again = false; sync(); }
@@ -1945,7 +1964,7 @@ function updateNav(ll){
 render();
 measurePeek();
 if(brokenSegs.length){
-  enqueue(async () => { for(const i of brokenSegs) if(pts[i + 1]) segs[i] = await computeSeg(i); return 'clean'; });
+  enqueue(async () => { for(const i of brokenSegs) if(pts[i + 1]) segs[i] = await computeSeg(i); return 'clean'; }, true);
 }else if(segs.length){ scheduleElev(); scheduleAuto(); }
 prefetch();
 // tryb aplikacji na telefonie: pliki apki trzymane w pamięci, żeby startowała bez zasięgu
