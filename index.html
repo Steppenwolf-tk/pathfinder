@@ -41,11 +41,12 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 #map{position:fixed;inset:0;background:#cfe3ea}
 .leaflet-container{font:inherit;background:#cfe3ea}
-.leaflet-top.leaflet-left{top:calc(64px + var(--sat))}
+.leaflet-bottom.leaflet-left{bottom:calc(var(--toolsB,calc(var(--peek) + 18px)) - 8px);transition:bottom .35s cubic-bezier(.2,.8,.2,1);z-index:960}
+body.sheetdrag .leaflet-bottom.leaflet-left{transition:none}
 .leaflet-control-attribution{background:none!important;margin:0 0 0 14px!important;padding:0 2px!important;font-size:9px;line-height:1.3;color:#24404e!important;text-shadow:0 0 3px #fff,0 0 2px #fff,0 0 1px #fff}
 .leaflet-control-attribution a{color:inherit!important;text-decoration:none}
 body.darkmap .leaflet-control-attribution{color:#e3f3f8!important;text-shadow:0 0 3px #000,0 0 2px #000}
-@media (min-width:900px){.leaflet-top.leaflet-left{left:404px;top:calc(12px + var(--sat))}}
+@media (min-width:900px){.leaflet-bottom.leaflet-left{left:404px;bottom:6px!important}}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:linear-gradient(165deg,#0b425c,#05202f);color:var(--ink);box-shadow:0 14px 34px rgba(2,12,22,.5)}
 .leaflet-popup-content-wrapper{border-radius:18px;border:1px solid rgba(94,234,212,.3)}
 .leaflet-popup-content{margin:14px 16px;font-size:14px}
@@ -201,6 +202,10 @@ path.pf-hit{cursor:grab}
 .mkrow:hover{background:rgba(255,255,255,.04)}
 .tl .dot.pin2 svg{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tl small.note{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl.passed{background:linear-gradient(160deg,rgba(22,120,72,.34),rgba(6,64,42,.26));box-shadow:inset 0 0 0 1px rgba(74,222,128,.32),0 0 16px rgba(21,128,61,.28);border-radius:16px}
+.tl.passed b{color:#dcfce7}
+.passbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 4px 8px;color:#86efac;font-size:12px;font-weight:800;letter-spacing:.3px}
+.passbar button{color:var(--ink2);font-size:12px;font-weight:700}
 .stages{margin-top:10px}
 .stage{display:flex;align-items:baseline;gap:10px;padding:7px 2px}
 .stage + .stage{border-top:1px solid rgba(125,211,252,.1)}
@@ -221,7 +226,7 @@ path.pf-hit{cursor:grab}
 #handle,#stages,#head,#sheet .wave,#modes,#navbox{flex:none}
 #routeTitle{flex:none;display:none;padding:2px 22px 0;font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--aqua);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #routeTitle.on{display:block}
-#head{display:flex;align-items:flex-end;gap:18px;padding:4px 22px 10px;width:100%;text-align:left}
+#head{display:flex;flex-wrap:wrap;row-gap:4px;align-items:flex-end;gap:18px;padding:4px 22px 10px;width:100%;text-align:left}
 #head .km{font-size:48px;line-height:.9;font-weight:700;background:linear-gradient(120deg,#99f6e4,#22d3ee 55%,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
 #head .u{font-size:16px;color:var(--ink2);margin-left:5px;font-weight:700}
 #head .col{display:flex;flex-direction:column;gap:4px}
@@ -236,7 +241,7 @@ path.pf-hit{cursor:grab}
 #stages button{flex:none;height:30px;padding:0 12px;border-radius:15px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(125,211,252,.14);font-size:12.5px;font-weight:800;color:var(--ink2)}
 #stages button.on{background:var(--grad);color:#03202f;box-shadow:none}
 #head .sub{font-size:12px;font-weight:700;color:var(--ink2);display:none}
-#head .sub.on{display:block}
+#head .sub.on{display:block;flex:0 0 100%}
 #head .lbl{font-size:10px;font-weight:800;color:var(--ink3);letter-spacing:1.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 #head .lbl i{font-style:normal;font-weight:700;letter-spacing:.2px;color:var(--ink2);margin-left:6px}
 #head .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -434,9 +439,10 @@ body.navmode #sheet,body.navmode #hint{display:none}
   <div id="routeTitle"></div>
   <div id="stages"></div>
   <button id="head" type="button">
-    <span class="col"><span class="lbl" id="distLbl">DYSTANS</span><span><span class="km num" id="sumKm">0,0</span><span class="u">km</span></span><span class="sub" id="sumAll"></span></span>
+    <span class="col"><span class="lbl" id="distLbl">DYSTANS</span><span><span class="km num" id="sumKm">0,0</span><span class="u">km</span></span></span>
     <span class="col"><span class="lbl">CZAS</span><span class="t num" id="sumTime">0:00 h</span></span>
     <span id="elevChips"></span>
+    <span class="sub" id="sumAll"></span>
   </button>
   <div class="wave" aria-hidden="true"></div>
   <div id="navbox"></div>
@@ -533,7 +539,7 @@ const save = () => { store.set('pts', pts); store.set('segs', segs); store.set('
 /* ================= mapa i warstwy ================= */
 const map = L.map('map', {zoomControl:false, worldCopyJump:true});
 map.attributionControl.setPrefix('');
-map.attributionControl.setPosition('topleft');
+map.attributionControl.setPosition('bottomleft');
 const OFM = 'https://tiles.openfreemap.org/styles/';
 const OFM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">OpenMapTiles</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>';
 const BASES = [
@@ -1308,6 +1314,24 @@ function hoursBetween(d0, d1){
   return h;
 }
 const OFF_MAX = 300;   // dalej od trasy = znacznik "poza trasą"
+// Postęp na trasie: najdalsze miejsce, do którego doprowadził GPS. Punkty przed nim (minięte) świecą na zielono,
+// zostają tak po wyłączeniu GPS i ponownym otwarciu apki. Inna albo nowa trasa zaczyna od zera.
+const PASS = 100;   // m - punkt uznajemy za osiągnięty, gdy jesteś bliżej niż tyle wzdłuż trasy
+let progress = store.get('progress', null);   // {key, d}
+const routeKey = () => pts.length ? (currentId || '') + ':' + pts[0].lat.toFixed(4) + ',' + pts[0].lng.toFixed(4) : '';
+const passedD = () => { try{ return (progress && progress.key && progress.key === routeKey()) ? progress.d : -1e9; }catch(e){ return -1e9; } };   // try: przy pierwszym rysowaniu część zmiennych jeszcze nie istnieje
+const isPassed = d => d <= passedD() + PASS;
+function passedCount(){ const d = passedD(); if(d < -1e8) return 0; try{ return placed().filter(o => o.on && o.p.d <= d + PASS).length + (autoOn ? autoVisible().filter(o => o.p.d <= d + PASS).length : 0); }catch(e){ return 0; } }
+function markProgress(ll){
+  if(!geo) return;
+  const p = project({lat:ll[0], lng:ll[1]}), k = routeKey();
+  if(!p || p.off > 150 || !k) return;
+  if(!progress || progress.key !== k) progress = {key:k, d:-1e9};
+  if(p.d <= progress.d) return;
+  const before = passedCount();
+  progress.d = p.d; store.set('progress', progress);
+  if(passedCount() !== before) renderMarkList();
+}
 function placed(){
   return marks.map(m => ({m, p:project(m)})).map(o => ({...o, on:!!(o.p && o.p.off <= OFF_MAX)}))
     .sort((a, b) => (b.on - a.on) || (a.on ? a.p.d - b.p.d : 0));
@@ -1379,11 +1403,13 @@ function markMenu(m, ll){
   L.popup({offset:[0, isNew ? -6 : -30], minWidth:250, maxWidth:300, autoPanPaddingTopLeft:[10, 80]}).setLatLng(isNew ? (on ? [p.lat, p.lng] : ll) : [m.lat, m.lng]).setContent(el).openOn(map);
 }
 
+function passBar(){ const n = passedCount(); return n ? `<div class="passbar"><span>MINIĘTE PUNKTY: ${n}</span><button data-pass="reset">Wyczyść</button></div>` : ''; }
+function bindPassBar(box){ const b = box.querySelector('[data-pass="reset"]'); if(b) b.onclick = e => { if(!armButton(e.currentTarget, 'Na pewno?')) return; progress = null; store.set('progress', null); renderMarkList(); }; }
 function renderMarkList(){
   const box = $('#markList');
-  if(!marks.length){ box.innerHTML = '<p class="muted" style="margin:0 4px">Dotknij trasy w dowolnym miejscu, żeby dodać znacznik, np. nocleg, wodę albo przeszkodę. Noclegi dzielą trasę na etapy dzienne.</p>' + autoListHtml(); bindAutoList(box); return; }
+  if(!marks.length){ box.innerHTML = passBar() + '<p class="muted" style="margin:0 4px">Dotknij trasy w dowolnym miejscu, żeby dodać znacznik, np. nocleg, wodę albo przeszkodę. Noclegi dzielą trasę na etapy dzienne.</p>' + autoListHtml(); bindAutoList(box); bindPassBar(box); return; }
   const list = placed();
-  let html = list.map(({m, p, on}) => `<div class="tl mkrow" data-id="${esc(m.id)}" style="--c:${(MK[m.type] || MK.inne).c}"><span class="dot pin2">${mkSvg(m.type)}</span><span style="flex:1;min-width:0"><b>${esc(m.name)}</b><small class="note">${esc((MK[m.type] || MK.inne).pl)}${m.note ? ' · ' + esc(m.note) : ''}</small></span><span class="r num">${on ? fmtKm(p.d) + ' km' : '<small>poza trasą</small>'}</span></div>`).join('');
+  let html = list.map(({m, p, on}) => `<div class="tl mkrow${on && isPassed(p.d) ? ' passed' : ''}" data-id="${esc(m.id)}" style="--c:${(MK[m.type] || MK.inne).c}"><span class="dot pin2">${mkSvg(m.type)}</span><span style="flex:1;min-width:0"><b>${esc(m.name)}</b><small class="note">${esc((MK[m.type] || MK.inne).pl)}${m.note ? ' · ' + esc(m.note) : ''}</small></span><span class="r num">${on ? fmtKm(p.d) + ' km' : '<small>poza trasą</small>'}</span></div>`).join('');
   // etapy: start -> nocleg -> nocleg -> meta
   const stops = stageStops();
   if(stops.length > 2){
@@ -1394,8 +1420,8 @@ function renderMarkList(){
     }
     html += `<div class="card stages">${rows.join('')}</div>`;
   }
-  box.innerHTML = html + autoListHtml();
-  bindAutoList(box);
+  box.innerHTML = passBar() + html + autoListHtml();
+  bindAutoList(box); bindPassBar(box);
   box.querySelectorAll('.mkrow').forEach(r => r.onclick = () => {
     const m = marks.find(x => x.id === r.dataset.id); if(!m) return;
     if(!isWide()) sheet.classList.add('closed');
@@ -1613,7 +1639,7 @@ function autoListHtml(){
   return `<div class="autoh"><span>PRZY TRASIE: ${esc(sum).toUpperCase()}</span>${hid}</div>` + vis.map(o => {
     const k = AK[o.it.kind], det = autoDetails(o.it).replace(/<[^>]+>/g, ''), title = autoTitle(o.it);
     const sub = [title !== k.pl ? k.pl : '', o.p.off > 60 && !o.isObst ? Math.round(o.p.off / 10) * 10 + ' m od rzeki' : '', det].filter(Boolean).join(' · ');
-    return `<div class="tl mkrow auto" data-auto-id="${esc(o.it.id)}" style="--c:${k.c}"><span class="dot pin2"><svg viewBox="0 0 24 24">${k.svg}</svg></span><span style="flex:1;min-width:0"><b>${esc(title)}</b>${sub ? `<small class="note">${esc(sub)}</small>` : ''}</span><span class="r num">${fmtKm(o.p.d)} km</span></div>`;
+    return `<div class="tl mkrow auto${isPassed(o.p.d) ? ' passed' : ''}" data-auto-id="${esc(o.it.id)}" style="--c:${k.c}"><span class="dot pin2"><svg viewBox="0 0 24 24">${k.svg}</svg></span><span style="flex:1;min-width:0"><b>${esc(title)}</b>${sub ? `<small class="note">${esc(sub)}</small>` : ''}</span><span class="r num">${fmtKm(o.p.d)} km</span></div>`;
   }).join('');
 }
 function bindAutoList(box){
@@ -1790,7 +1816,6 @@ $('#handle').onclick = () => { if(Date.now() - sheetDragAt > 400) toggleSheet();
 function measurePeek(){
   const h = isWide() ? 0 : $('#handle').offsetHeight + $('#routeTitle').offsetHeight + $('#stages').offsetHeight + $('#head').offsetHeight + $('.wave').offsetHeight + 2 + $('#modes').offsetHeight + ($('#navbox').classList.contains('on') ? $('#navbox').offsetHeight + 12 : 0);
   document.body.style.setProperty('--peek', h + 'px');
-  document.querySelectorAll('.leaflet-bottom').forEach(el => el.style.bottom = isWide() ? '0' : (h + 14) + 'px');
   if(typeof placeTools === 'function') placeTools();
 }
 new ResizeObserver(measurePeek).observe(sheet);
@@ -2303,6 +2328,7 @@ function onPos(p){
     if(!pending) status('', false);
   }else{ gpsMarker.setLatLng(ll); gpsCircle.setLatLng(ll).setRadius(p.coords.accuracy); }
   gpsLast = ll;
+  markProgress(ll);
   if(first || follow) map.setView(ll, first ? Math.max(map.getZoom(), 15) : map.getZoom(), {animate:!first});
   updateNav(ll);
   updateNavPanel();
