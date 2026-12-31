@@ -1044,12 +1044,17 @@ async function landSeg(m, a, b, quiet = false){
 let chain = Promise.resolve(), pending = 0;
 // Historia do cofania: przed każdą zmianą zapamiętujemy stan (punkty, odcinki, znaczniki), ostatnie 40 kroków.
 const undoStack = [];
+// Historia cofania leży w IndexedDB, więc po zamknięciu i otwarciu apki dalej da się cofać (ostatnie 30 kroków).
+const UNDO_MAX = 30;
+let undoSaveT;
+const saveUndo = () => { clearTimeout(undoSaveT); undoSaveT = setTimeout(() => idb.put('undo', undoStack.slice(-UNDO_MAX)), 1200); };
+idb.get('undo').then(st => { if(Array.isArray(st) && st.length && !undoStack.length){ undoStack.push(...st.filter(x => typeof x === 'string').slice(-UNDO_MAX)); $('#undo').classList.toggle('off', !undoStack.length); } });
 const snap = () => JSON.stringify({pts, segs, marks, autoHide, currentId, name:$('#routeName').value});
 function enqueue(fn, noUndo = false){
   pending++; status('liczę...', true);
   let before = null;
   chain = chain.then(() => { if(!noUndo) before = snap(); return fn(); }).then(res => {
-    if(before !== null && snap() !== before){ undoStack.push(before); if(undoStack.length > 40) undoStack.shift(); }
+    if(before !== null && snap() !== before){ undoStack.push(before); if(undoStack.length > UNDO_MAX) undoStack.shift(); saveUndo(); }
     if(res !== 'clean'){ dirty = pts.length > 0; store.set('dirty', dirty); }
   })
     .catch(e => { console.error(e); toast('Błąd: ' + e.message); })
@@ -1073,6 +1078,28 @@ function retryStraight(){
   }, true);
 }
 
+// Czy w promieniu MAX_SNAP jest rzeka albo kanał? Bez internetu nie wiemy - wtedy nie blokujemy.
+async function nearWater(ll){
+  try{
+    const d = MAX_SNAP / 111000, dl = d / Math.cos(ll.lat * R);
+    await ensureTiles(tilesIn([ll.lat - d, ll.lng - dl, ll.lat + d, ll.lng + dl]), true);
+    const g = getGraph();
+    for(const [, sn] of snapAll(g, [ll.lat, ll.lng])) if(sn.d <= MAX_SNAP) return true;
+    return false;
+  }catch(e){ return true; }
+}
+async function tryAddPoint(ll){
+  if(mode !== 'water'){ addPoint(ll); return; }
+  status('szukam rzeki...', true);
+  const ok = await nearWater(ll);
+  if(!pending) status('', false);
+  if(ok){ addPoint(ll); return; }
+  const box = document.createElement('div'); box.className = 'pmenu';
+  box.innerHTML = '<b>Tu nie ma rzeki</b><span class="det">Najbliższa rzeka albo kanał jest dalej niż 1,5 km. Ten punkt połączy się z trasą linią prostą.</span><div class="row"><button class="pri" data-a="add">Dodaj linią prostą</button><button data-a="no">Anuluj</button></div>';
+  const pop = L.popup({closeButton:false, autoPan:true}).setLatLng(ll).setContent(box).openOn(map);
+  box.querySelector('[data-a="add"]').onclick = () => { map.closePopup(pop); addPoint(ll); };
+  box.querySelector('[data-a="no"]').onclick = () => map.closePopup(pop);
+}
 function addPoint(ll){
   enqueue(async () => {
     pts.push({lat:ll.lat, lng:ll.lng, mode});
@@ -1851,7 +1878,7 @@ addEventListener('resize', () => placeTools());
 placeTools();
 
 $('#undo').onclick = () => enqueue(async () => {
-  const st = undoStack.pop();
+  const st = undoStack.pop(); saveUndo();
   if(!st){ toast('Nie ma już nic do cofnięcia.'); return 'clean'; }
   const o = JSON.parse(st);
   map.closePopup();
@@ -1883,7 +1910,29 @@ $('#newRoute').onclick = () => {
 // dotknięcie mapy przy otwartym menu tylko je zamyka, nie stawia punktu
 let popupJustClosed = false;
 map.on('popupclose', () => { popupJustClosed = true; setTimeout(() => popupJustClosed = false, 0); });
-map.on('click', e => { $('#searchBox').classList.remove('open'); if(popupJustClosed || navMode) return; addPoint(e.latlng); });
+// Punkt stawiamy tylko przy świadomym stuknięciu. Pomijamy dotknięcia, które zatrzymują rozpędzoną mapę, końcówki
+// przybliżania dwoma palcami i podwójne stuknięcie (przybliżenie). Punkt pojawia się po 0,3 s, żeby zdążyć rozpoznać drugie stuknięcie.
+let tapT = null, mapMoving = false, userMoved = false, blockTapUntil = 0;
+const touchIds = new Set(), mc = map.getContainer();
+map.on('dragstart zoomstart', () => { userMoved = true; });
+map.on('movestart', () => { mapMoving = true; });
+map.on('moveend zoomend', () => { mapMoving = false; if(userMoved){ userMoved = false; blockTapUntil = Math.max(blockTapUntil, Date.now() + 250); } });
+mc.addEventListener('pointerdown', e => {
+  touchIds.add(e.pointerId);
+  if(touchIds.size > 1) blockTapUntil = Date.now() + 600;            // dwa palce = przybliżanie
+  if(mapMoving && userMoved) blockTapUntil = Date.now() + 600;       // dotknięcie zatrzymuje rozpędzoną mapę
+}, true);
+const ptrUp = e => { touchIds.delete(e.pointerId); if(touchIds.size) blockTapUntil = Date.now() + 600; };
+mc.addEventListener('pointerup', ptrUp, true); mc.addEventListener('pointercancel', ptrUp, true);
+map.on('dblclick', () => { clearTimeout(tapT); tapT = null; });
+map.on('click', e => {
+  $('#searchBox').classList.remove('open');
+  if(popupJustClosed || navMode) return;
+  if(Date.now() < blockTapUntil) return;
+  if(tapT){ clearTimeout(tapT); tapT = null; return; }                 // drugie stuknięcie tuż po pierwszym = przybliżanie
+  const ll = e.latlng;
+  tapT = setTimeout(() => { tapT = null; if(Date.now() < blockTapUntil) return; tryAddPoint(ll); }, 300);
+});
 
 // po zatrzymaniu mapy w trybie Woda rzeki z widocznego obszaru wczytują się w tle
 let preT;
@@ -2018,6 +2067,7 @@ async function openRoute(id, btn){
   enqueue(async () => {
     pts = r.pts; segs = r.segs; marks = Array.isArray(r.marks) ? r.marks : []; autoPts = r.auto || null; autoHide = r.autoHide || []; currentId = id; store.set('currentId', id); dirty = false; store.set('dirty', false);
     $('#routeName').value = r.name;
+    undoStack.length = 0; saveUndo();
     const all = segs.flatMap(s => s.coords || []);
     if(all.length) map.fitBounds(L.latLngBounds(all), fitPad());
     return 'clean';
