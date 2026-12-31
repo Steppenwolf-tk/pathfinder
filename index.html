@@ -303,7 +303,10 @@ path.pf-hit{cursor:grab}
 .imp{display:flex;align-items:center;gap:8px;padding:8px 4px;font-size:14px}
 .imp i{width:10px;height:10px;border-radius:50%;background:var(--import);flex:none}
 .imp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.imp button{margin-left:auto;color:var(--ink2);font-size:13px;padding:4px 8px}
+.imp button{color:var(--ink2);font-size:13px;padding:4px 8px}
+.imp .impb{margin-left:auto;display:flex;gap:4px;flex:none}
+.imp .mk2r{background:var(--grad);color:#03202f;border-radius:10px;font-weight:800;padding:6px 10px}
+.imp{flex-wrap:wrap}
 .credits{font-size:12px;color:var(--ink3);margin:20px 4px 0}
 .saveRow{display:flex;gap:8px}
 .savest{display:flex;align-items:center;gap:7px;margin:8px 6px 0;font-size:12.5px;font-weight:700;color:var(--ink2);transition:opacity .6s}
@@ -2484,8 +2487,11 @@ $('#gpxIn').onchange = async e => {
       const good = lines.filter(l => l.length > 1);
       if(!good.length){ toast(`${f.name}: brak śladu w pliku.`); continue; }
       const group = L.layerGroup(good.map(l => L.polyline(l, {color:'#c084fc', weight:4, opacity:.9, interactive:false, lineCap:'round'}))).addTo(importLayer);
-      const name = doc.querySelector('trk > name, rte > name, metadata > name')?.textContent || f.name;
-      imports.push({name, dist:good.reduce((s, l) => s + lineLen(l), 0), group});
+      const name = (doc.querySelector('metadata > name, trk > name, rte > name')?.textContent || f.name.replace(/\.gpx$/i, '')).trim();
+      const txt = (el, t) => el.querySelector(t)?.textContent?.trim() || '';
+      const wpts = [...doc.querySelectorAll('wpt')].map(w => ({lat:+w.getAttribute('lat'), lng:+w.getAttribute('lon'), name:txt(w, 'name'), desc:txt(w, 'desc'), type:txt(w, 'type')})).filter(w => isFinite(w.lat) && isFinite(w.lng));
+      const pf = /Pathfinder/.test(doc.documentElement.getAttribute('creator') || '');
+      imports.push({name, dist:good.reduce((s, l) => s + lineLen(l), 0), group, lines:good, wpts, pf});
       good.forEach(l => bounds.push(...l));
     }catch(err){ toast(`${f.name}: nie udało się odczytać (${err.message}).`); }
   }
@@ -2495,8 +2501,65 @@ $('#gpxIn').onchange = async e => {
 function renderImports(){
   const tot = imports.reduce((s, i) => s + i.dist, 0);
   $('#impList').innerHTML = imports.length ? `<p class="muted" style="margin:12px 4px 4px">Wczytane ślady (fioletowe, podgląd): ${imports.length}, razem ${fmtKm(tot)} km</p>` +
-    imports.map((im, i) => `<div class="imp"><i></i><span>${esc(im.name)}</span><span class="num">${fmtKm(im.dist)} km</span><button data-i="${i}">usuń</button></div>`).join('') : '';
-  $('#impList').querySelectorAll('button').forEach(b => b.onclick = () => { const im = imports.splice(+b.dataset.i, 1)[0]; importLayer.removeLayer(im.group); renderImports(); });
+    imports.map((im, i) => `<div class="imp"><i></i><span>${esc(im.name)}</span><span class="num">${fmtKm(im.dist)} km</span><span class="impb" data-row="${i}"><button class="mk2r" data-make="${i}">Zrób trasę</button><button data-i="${i}">usuń</button></span></div>`).join('') : '';
+  $('#impList').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const im = imports.splice(+b.dataset.i, 1)[0]; importLayer.removeLayer(im.group); renderImports(); });
+  $('#impList').querySelectorAll('[data-make]').forEach(b => b.onclick = () => {
+    const im = imports[+b.dataset.make]; if(!im) return;
+    if(pts.length && dirty && !armButton(b, 'Zmienić?')){ toast('Bieżąca trasa ma niezapisane zmiany, które przepadną. Dotknij jeszcze raz albo najpierw ją zapisz.', 4500); return; }
+    // plik z Pathfindera ma zapisane punkty trasy i tryby odcinków, więc nie pytamy; obcy plik: woda czy pieszo?
+    if(im.pf && im.wpts.filter(w => /^(Start|Meta|Punkt \d+)$/.test(w.name)).length >= 2){ importAsRoute(im); return; }
+    const box = b.parentElement;
+    box.innerHTML = '<button class="mk2r" data-m="water">Po wodzie</button><button class="mk2r" data-m="land">Pieszo</button><button data-x>×</button>';
+    box.querySelectorAll('[data-m]').forEach(x => x.onclick = () => importAsRoute(im, x.dataset.m));
+    box.querySelector('[data-x]').onclick = renderImports;
+  });
+}
+// Wczytany ślad zamieniamy w zwykłą trasę: przebieg zostaje dokładnie taki jak w pliku, punkty co kawałek (żeby dało się przeciągać),
+// znaczniki z pliku wracają jako Twoje znaczniki. Punkty z OpenStreetMap pomijamy - apka i tak dociągnie je sama.
+function importAsRoute(im, chosen){
+  const all = [];
+  im.lines.forEach(l => l.forEach(c => { const z = all[all.length - 1]; if(!z || hav(z, c) > 0.5) all.push(c); }));
+  if(all.length < 2){ toast('W pliku jest za mało punktów, żeby zrobić trasę.'); return; }
+  const cum = [0]; for(let i = 1; i < all.length; i++) cum.push(cum[i - 1] + hav(all[i - 1], all[i]));
+  const MODE = {'Woda':'water', 'Ląd':'land', 'Przenoska':'portage'};
+  let np = [], idx = [];
+  const route = im.pf ? im.wpts.filter(w => /^(Start|Meta|Punkt \d+)$/.test(w.name)) : [];
+  if(route.length >= 2){
+    // punkty trasy z Pathfindera: szukamy ich kolejno wzdłuż śladu
+    let from = 0;
+    route.forEach((w, k) => {
+      let best = from, bd = Infinity;
+      for(let i = from; i < all.length; i++){ const d = hav(all[i], [w.lat, w.lng]); if(d < bd){ bd = d; best = i; } if(bd < 5 && d > 400) break; }
+      if(k === route.length - 1) best = Math.max(best, all.length - 1 > from ? all.length - 1 : best);
+      if(idx.length && best <= idx[idx.length - 1]) return;
+      idx.push(best); from = best;
+      np.push({lat:all[best][0], lng:all[best][1], mode:MODE[w.desc] || 'water'});
+    });
+    if(np.length > 1) np[0].mode = np[1].mode;
+  }
+  if(np.length < 2){
+    const m = chosen || 'land', step = m === 'water' ? 2000 : 1000;
+    idx = [0]; let nextD = step;
+    for(let i = 1; i < all.length - 1; i++) if(cum[i] >= nextD){ idx.push(i); nextD = cum[i] + step; }
+    if(cum[all.length - 1] - cum[idx[idx.length - 1]] < step * .3 && idx.length > 1) idx.pop();
+    idx.push(all.length - 1);
+    np = idx.map(i => ({lat:all[i][0], lng:all[i][1], mode:m}));
+  }
+  const ns = [];
+  for(let k = 0; k < idx.length - 1; k++){ const c = all.slice(idx[k], idx[k + 1] + 1); ns.push({mode:np[k + 1].mode, coords:c, dist:lineLen(c), approx:false}); }
+  const byPl = Object.fromEntries(Object.entries(MK).map(([k, v]) => [v.pl, k]));
+  const nm = im.wpts.filter(w => !/^(Start|Meta|Punkt \d+)$/.test(w.name) && !/\(OpenStreetMap\)$/.test(w.desc))
+    .map((w, i) => ({id:'m' + Date.now().toString(36) + i, lat:w.lat, lng:w.lng, type:byPl[w.type] || 'inne', name:(w.name || (MK[byPl[w.type]] || MK.inne).pl).slice(0, 80), note:(w.desc || '').slice(0, 500)}));
+  const pos = imports.indexOf(im); if(pos >= 0){ imports.splice(pos, 1); importLayer.removeLayer(im.group); }
+  closeSettings();
+  enqueue(async () => {
+    pts = np; segs = ns; marks = nm; autoPts = null; autoHide = []; currentId = null; store.set('currentId', null);
+    $('#routeName').value = im.name.slice(0, 60);
+    setMode(routeKind(segs) === 'land' ? 'land' : 'water');
+    map.fitBounds(L.latLngBounds(all), fitPad());
+  });
+  renderImports();
+  toast(`Trasa „${im.name}” jest gotowa (${np.length} punktów${nm.length ? ', ' + nm.length + ' znaczników' : ''}). Dotknij Zapisz, żeby trafiła do Moich tras.`, 5000);
 }
 
 /* ================= wyszukiwarka ================= */
