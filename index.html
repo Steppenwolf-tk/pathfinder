@@ -336,6 +336,12 @@ body.navmode #sheet,body.navmode #hint,body.navmode #newRoute{display:none}
 .ov-head b{font:700 20px Sora,sans-serif}
 .ov-head button{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:var(--ink)}
 .ov-head svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#routesTabs{display:flex;gap:6px;padding:0 0 10px}
+#routesTabs button{flex:1;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800;font-size:14px;color:var(--ink2);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12)}
+#routesTabs button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#routesTabs button[data-k="water"].on{background:linear-gradient(160deg,color-mix(in srgb,var(--water) 55%,transparent),color-mix(in srgb,var(--water) 15%,transparent));color:#fff;box-shadow:inset 0 0 0 1.5px var(--water)}
+#routesTabs button[data-k="land"].on{background:linear-gradient(160deg,color-mix(in srgb,var(--land) 55%,transparent),color-mix(in srgb,var(--land) 15%,transparent));color:#fff;box-shadow:inset 0 0 0 1.5px var(--land)}
+#routesTabs span{font-weight:700;opacity:.8}
 #routesSearch{height:44px;border-radius:14px;border:0;padding:0 14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(125,211,252,.16);color:var(--ink);font:600 15px Manrope,sans-serif;outline:none;margin-bottom:4px}
 #routesSearch:focus{box-shadow:inset 0 0 0 1.5px var(--aqua)}
 #routesSearch[hidden]{display:none}
@@ -367,6 +373,7 @@ body.navmode #sheet,body.navmode #hint,body.navmode #newRoute{display:none}
 <div id="ovBack" hidden></div>
 <section id="routesOv" class="glass" aria-label="Moje trasy" hidden>
   <div class="ov-head"><b>Moje trasy</b><button id="routesClose" aria-label="Zamknij listę tras"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="routesTabs" role="tablist"><button data-k="water" role="tab"><svg viewBox="0 0 24 24"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>Woda <span></span></button><button data-k="land" role="tab"><svg viewBox="0 0 24 24"><path d="M3 19l6-10 4 6 2.5-3.5L21 19z"/></svg>Pieszo <span></span></button></div>
   <input id="routesSearch" type="search" placeholder="Szukaj trasy" autocomplete="off" aria-label="Szukaj trasy">
   <div class="ov-body">
     <div id="routeList"></div>
@@ -1455,7 +1462,9 @@ function waterLines(m = 'water'){
   return runs;
 }
 
+let autoTry = 0, autoTryKey = '', autoRetryT = null;
 function scheduleAuto(){ clearTimeout(autoT); autoT = setTimeout(refreshAuto, 900); }
+addEventListener('online', () => { if(autoState.startsWith('error:')) refreshAuto(); });
 async function refreshAuto(){
   if(!autoOn){ renderAuto(); return; }
   const wr = waterLines('water'), lr = waterLines('land');
@@ -1465,6 +1474,8 @@ async function refreshAuto(){
   const key = 'w' + lines.map(l => l.map(p => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(',')).join('|') + 'l' + llines.map(l => l.map(p => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(',')).join('|');
   if(autoPts && autoPts.key === key){ renderAuto(); renderMarkList(); return; }
   const req = ++autoReq;
+  if(key !== autoTryKey){ autoTryKey = key; autoTry = 0; }
+  clearTimeout(autoRetryT);
   autoState = 'loading'; renderMarkList();
   const ll = l => l.map(p => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(',');
   // osobne filtry na konkretne klucze - serwery Overpass liczą je dużo szybciej niż jeden filtr z wyrażeniem na kluczu
@@ -1481,12 +1492,17 @@ async function refreshAuto(){
       items.push({id:el.type[0] + el.id, lat:+lat.toFixed(6), lng:+lng.toFixed(6), kind, tags:t});
     }
     autoPts = {key, items, at:Date.now()};
-    store.set('auto', autoPts); autoState = '';
+    store.set('auto', autoPts); autoState = ''; autoTry = 0;
     // zapisana, niezmieniona trasa: dopisz punkty do jej zapisu po cichu, bez oznaczania zmian
     if(currentId && !dirty){ const r = await idb.get('route:' + currentId); if(r){ r.auto = autoPts; await idb.put('route:' + currentId, r); } }
   }catch(e){
     if(req !== autoReq) return;
-    autoState = 'error:' + e.message;
+    // publiczne serwery Overpass bywają przeciążone - ponawiamy sami po chwili, coraz rzadziej
+    const wait = [15, 40, 90, 180][autoTry];
+    autoTry++;
+    autoState = 'error:' + e.message + (wait ? `. Ponowię sam za ${wait} s` : '');
+    if(wait){ autoRetryT = setTimeout(() => { if(autoState.startsWith('error:')) refreshAuto(); }, wait * 1000); }
+    if(autoTry === 1) toast('Serwery OpenStreetMap teraz nie odpowiadają. Punkty przy trasie (jazy, campingi) spróbuję pobrać ponownie za chwilę.', 5000);
   }
   renderAuto(); renderMarkList();
 }
@@ -1830,10 +1846,20 @@ function renderRoutes(){
   const rt = $('#routeTitle'); rt.textContent = cur ? cur.name + (dirty ? ' (niezapisane zmiany)' : '') : ''; rt.classList.toggle('on', !!cur);
   const box = $('#routeList');
   $('#allRoutesLbl').textContent = routesMeta.length ? `Moje trasy (${routesMeta.length})` : 'Moje trasy';
-  $('#routesSearch').hidden = routesMeta.length < 6;
+  // starsze zapisy nie mają rodzaju - uzupełniamy go raz z zapisanych odcinków
+  const missing = routesMeta.filter(r => !r.kind);
+  if(missing.length && !renderRoutes.busy){
+    renderRoutes.busy = true;
+    Promise.all(missing.map(async r => { const d = await idb.get('route:' + r.id); r.kind = d ? routeKind(d.segs) : 'water'; }))
+      .then(() => { store.set('routesMeta', routesMeta); renderRoutes.busy = false; renderRoutes(); });
+  }
+  const inTab = routesMeta.filter(r => (r.kind || 'water') === routesTab);
+  $('#routesTabs').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.k === routesTab); b.setAttribute('aria-selected', b.dataset.k === routesTab); b.querySelector('span').textContent = routesMeta.filter(r => (r.kind || 'water') === b.dataset.k).length || ''; });
+  $('#routesSearch').hidden = inTab.length < 6;
   if(!routesMeta.length){ box.innerHTML = '<p class="muted" style="margin:10px 4px 0">Nie masz jeszcze zapisanych tras. Narysuj trasę, nadaj jej nazwę i kliknij Zapisz w panelu trasy.</p>'; return; }
+  if(!inTab.length){ box.innerHTML = `<p class="muted" style="margin:10px 4px 0">${routesTab === 'water' ? 'Nie masz jeszcze zapisanych tras po wodzie.' : 'Nie masz jeszcze zapisanych tras pieszych.'}</p>`; return; }
   const q = $('#routesSearch').value.trim().toLowerCase();
-  const shown = q ? routesMeta.filter(r => r.name.toLowerCase().includes(q)) : routesMeta;
+  const shown = q ? inTab.filter(r => r.name.toLowerCase().includes(q)) : inTab;
   if(!shown.length){ box.innerHTML = '<p class="muted" style="margin:10px 4px 0">Żadna trasa nie pasuje do wyszukiwania.</p>'; return; }
   // całą kartę dotyka się, żeby otworzyć trasę; ołówek zmienia nazwę, kosz usuwa
   box.innerHTML = shown.map(r => `<div class="rt${r.id === currentId ? ' cur' : ' pick'}" data-id="${esc(r.id)}"><div class="nm"><b>${esc(r.name)}</b><small>${r.id === currentId ? '<em>otwarta</em> · ' : ''}${fmtKm(r.dist)} km · ${fmtDate(r.updated)}${r.id === currentId && dirty ? ' · <i>niezapisane zmiany</i>' : ''}</small></div><button class="ren" data-id="${esc(r.id)}" aria-label="Zmień nazwę trasy" title="Zmień nazwę"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button><button class="del" data-id="${esc(r.id)}" aria-label="Usuń trasę" title="Usuń trasę"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('');
@@ -1872,6 +1898,13 @@ async function renameRoute(id, val){
 }
 $('#routeTitle').onclick = () => { if(!currentId || Date.now() - sheetDragAt < 400) return; openRoutes(); setTimeout(() => startRename(currentId), 50); };
 
+// rodzaj trasy do zakładek: woda (z przenoskami) albo pieszo - według tego, czego jest więcej
+function routeKind(sg){
+  let w = 0, l = 0;
+  (sg || []).forEach(x => { if(!x) return; if(x.mode === 'land') l += x.dist || 0; else w += x.dist || 0; });
+  return l > w ? 'land' : 'water';
+}
+
 async function saveRoute(){
   if(!segs.length){ toast('Najpierw narysuj trasę (co najmniej dwa punkty).'); return; }
   if(pending){ toast('Poczekaj chwilę, trasa jeszcze się liczy.'); return; }
@@ -1881,7 +1914,7 @@ async function saveRoute(){
   const id = cur && cur.name === name ? cur.id : 'r' + Date.now().toString(36);
   const ok = await idb.put('route:' + id, {name, pts, segs, marks, auto:autoPts, autoHide, saved:Date.now()});
   if(ok == null){ toast('Nie udało się zapisać trasy w przeglądarce.'); return; }
-  const meta = {...(routesMeta.find(r => r.id === id) || {}), id, name, dist:totals().total, n:pts.length, updated:Date.now()};
+  const meta = {...(routesMeta.find(r => r.id === id) || {}), id, name, dist:totals().total, n:pts.length, kind:routeKind(segs), updated:Date.now()};
   routesMeta = [meta, ...routesMeta.filter(r => r.id !== id)];
   store.set('routesMeta', routesMeta);
   currentId = id; store.set('currentId', id);
@@ -2007,7 +2040,7 @@ const drive = (() => {
         if(!f || m.updated > rUpd + 1000){
           const data = await idb.get('route:' + m.id); if(!data) continue;
           const meta = {name:fileName(m.name), mimeType:'application/json', appProperties:{pfId:m.id, updated:String(m.updated)}};
-          const body = {format:'pathfinder-route', version:1, id:m.id, name:m.name, updated:m.updated, dist:m.dist, n:m.n, pts:data.pts, segs:data.segs, marks:data.marks || [], auto:data.auto || null, autoHide:data.autoHide || []};
+          const body = {format:'pathfinder-route', version:1, id:m.id, name:m.name, updated:m.updated, dist:m.dist, n:m.n, kind:m.kind || routeKind(data.segs), pts:data.pts, segs:data.segs, marks:data.marks || [], auto:data.auto || null, autoHide:data.autoHide || []};
           const res = f
             ? await api(`${UP}/files/${f.id}?uploadType=multipart&fields=id`, {method:'PATCH', ...multipart(meta, body)})
             : await api(`${UP}/files?uploadType=multipart&fields=id`, {method:'POST', ...multipart({...meta, parents:[fid]}, body)});
@@ -2032,7 +2065,7 @@ const drive = (() => {
     const d = await api(`${API}/files/${f.id}?alt=media`);
     if(!d || !Array.isArray(d.pts) || !Array.isArray(d.segs)) return false;
     await idb.put('route:' + m.id, {name:d.name, pts:d.pts, segs:d.segs, marks:d.marks || [], auto:d.auto || null, autoHide:d.autoHide || [], saved:d.updated});
-    Object.assign(m, {name:d.name, dist:d.dist || 0, n:d.n || d.pts.length, updated:+f.appProperties.updated || d.updated || Date.now(), driveId:f.id});
+    Object.assign(m, {name:d.name, dist:d.dist || 0, n:d.n || d.pts.length, kind:d.kind || routeKind(d.segs), updated:+f.appProperties.updated || d.updated || Date.now(), driveId:f.id});
     return true;
   }
 
@@ -2088,7 +2121,9 @@ const drive = (() => {
 })();
 
 // lista wszystkich tras jest osobnym oknem - w panelu zostaje tylko bieżąca trasa
-function openRoutes(){ $('#routesSearch').value = ''; renderRoutes(); $('#ovBack').hidden = false; $('#routesOv').hidden = false; }
+let routesTab = store.get('routesTab', 'water');
+$('#routesTabs').querySelectorAll('button').forEach(b => b.onclick = () => { routesTab = b.dataset.k; store.set('routesTab', routesTab); renderRoutes(); });
+function openRoutes(){ $('#routesSearch').value = ''; const cur = routesMeta.find(r => r.id === currentId); if(cur?.kind) routesTab = cur.kind; renderRoutes(); $('#ovBack').hidden = false; $('#routesOv').hidden = false; }
 function closeRoutes(){ $('#ovBack').hidden = true; $('#routesOv').hidden = true; }
 $('#routesBtn').onclick = () => $('#routesOv').hidden ? openRoutes() : closeRoutes();
 $('#allRoutesBtn').onclick = openRoutes;
