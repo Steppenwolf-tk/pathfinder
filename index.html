@@ -245,7 +245,7 @@ path.pf-hit{cursor:grab}
 #head .lbl{font-size:10px;font-weight:800;color:var(--ink3);letter-spacing:1.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 #head .lbl i{font-style:normal;font-weight:700;letter-spacing:.2px;color:var(--ink2);margin-left:6px}
 #head .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#elevChips{display:flex;gap:10px;margin-left:auto;font-size:14px;color:var(--ink2)}
+#elevChips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 10px;margin-left:auto;font-size:14px;color:var(--ink2)}
 #elevChips span{display:flex;align-items:center;gap:3px}
 #elevChips svg{width:14px;height:14px;color:var(--aqua)}
 .wave{position:relative;height:22px;margin:-5px 0 5px;overflow:hidden;pointer-events:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);}
@@ -1767,8 +1767,27 @@ function drawProfile(){
   // model terenu ma ok. 90 m rozdzielczości, więc na rzece szumi - wygładzamy, a podejścia liczymy tylko na lądzie
   const es = profile.map(p => p.e), K = 3;
   const sm = es.map((e, i) => { let s = 0, n = 0; for(let j = Math.max(0, i-K); j <= Math.min(es.length - 1, i+K); j++){ s += es[j]; n++; } return s / n; });
+  // Rzeka nie płynie pod górę: na każdym kawałku wody profil musi stale opadać (albo stale rosnąć, gdy płyniesz pod prąd).
+  // Garby z modelu terenu (skarpy w kratce 90 m) spłaszczamy regresją monotoniczną (PAV), która najmniej zmienia dane.
+  const mono = (arr, desc) => {
+    const v = desc ? arr.map(x => -x) : arr.slice(), blocks = [];
+    for(const x of v){ blocks.push({s:x, n:1}); while(blocks.length > 1 && blocks[blocks.length - 2].s / blocks[blocks.length - 2].n > blocks[blocks.length - 1].s / blocks[blocks.length - 1].n){ const b = blocks.pop(); blocks[blocks.length - 1].s += b.s; blocks[blocks.length - 1].n += b.n; } }
+    const out = []; for(const b of blocks) for(let k = 0; k < b.n; k++) out.push(b.s / b.n);
+    return desc ? out.map(x => -x) : out;
+  };
+  let wDrop = 0, wLen = 0;
+  for(let i = 1; i < profile.length; ){
+    if(profile[i].m !== 'water'){ i++; continue; }
+    let j = i; while(j + 1 < profile.length && profile[j + 1].m === 'water') j++;
+    const a = i - 1, part = sm.slice(a, j + 1), desc = part[part.length - 1] <= part[0], fit = mono(part, desc);
+    for(let k = 0; k < fit.length; k++) if(k > 0) sm[a + k] = fit[k];   // pierwszy punkt należy też do odcinka przed wodą
+    wDrop += Math.max(0, sm[a] - sm[j]); wLen += profile[j].d - profile[a].d;
+    i = j + 1;
+  }
   let up = 0, down = 0, landPart = false;
   for(let i = 1; i < sm.length; i++){ if(profile[i].m === 'water') continue; landPart = true; const d = sm[i] - sm[i-1]; d > 0 ? up += d : down -= d; }
+  const waterPart = wLen > 200, grad = wLen > 0 ? wDrop / (wLen / 1000) : 0;
+  const gradTxt = grad.toFixed(grad < 10 ? 1 : 0).replace('.', ',');
   const mn = Math.min(...sm), mx = Math.max(...sm), span = Math.max(20, mx - mn), lo = mn - span*0.1, hi = mx + span*0.1;
   const total = profile[profile.length - 1].d;
   const X = d => d / total * W, Y = e => pt + (1 - (e - lo) / (hi - lo)) * (H - pt - pb);
@@ -1779,12 +1798,16 @@ function drawProfile(){
     <path d="${line}L${W} ${H - pb}L0 ${H - pb}Z" fill="url(#pg)"/>
     <path d="${line}" fill="none" stroke="#5eead4" stroke-width="2" vector-effect="non-scaling-stroke"/>
     ${strip}
-    <text x="4" y="${Y(mx) - 4}" fill="#a5c8d6" font-size="11" font-weight="700">${Math.round(mx)} m</text>
-    <text x="4" y="${Y(mn) + 13}" fill="#a5c8d6" font-size="11" font-weight="700">${Math.round(mn)} m</text>
+    <text x="4" y="${Y(mx) - 4}" fill="#a5c8d6" font-size="11" font-weight="700">${Math.round(mx)} m n.p.m.</text>
+    <text x="4" y="${Y(mn) + 13}" fill="#a5c8d6" font-size="11" font-weight="700">${Math.round(mn)} m n.p.m.</text>
+    ${waterPart ? `<text x="${W - 4}" y="11" text-anchor="end" fill="#effbff" font-size="11.5" font-weight="800">spadek ${Math.round(wDrop)} m · śr. ${gradTxt} m/km</text>` : ''}
     ${placed().filter(o => o.on && o.p.d <= total).map(o => `<line x1="${X(o.p.d).toFixed(1)}" x2="${X(o.p.d).toFixed(1)}" y1="${pt - 2}" y2="${H - pb}" stroke="${(MK[o.m.type] || MK.inne).c}" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><circle cx="${X(o.p.d).toFixed(1)}" cy="${pt - 4}" r="4" fill="${(MK[o.m.type] || MK.inne).c}" stroke="#fff" stroke-width="1.5"/>`).join('')}
     <line id="pcur" x1="0" x2="0" y1="${pt}" y2="${H - pb}" stroke="#fff" stroke-width="1.5" opacity="0"/>
   </svg>`);
-  $('#elevChips').innerHTML = !landPart ? '' : `<span><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><b class="num">${Math.round(up)} m</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><b class="num">${Math.round(down)} m</b></span>`;
+  const upC = `<span><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><b class="num">${Math.round(up)} m</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><b class="num">${Math.round(down)} m</b></span>`;
+  // na wodzie zamiast podejść: spadek rzeki i średnie nachylenie (mówi, jak żwawo płynie)
+  const wC = `<span title="spadek rzeki na trasie"><svg class="i" viewBox="0 0 24 24"><path d="M4 6l7 7 3-3 6 6"/><path d="M20 11v5h-5"/></svg><b class="num">${Math.round(wDrop)} m · ${gradTxt} m/km</b></span>`;
+  $('#elevChips').innerHTML = (landPart ? upC : '') + (waterPart ? wC : '');
 }
 new ResizeObserver(() => profile && drawProfile()).observe($('#prof'));
 {
