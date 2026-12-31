@@ -1,6 +1,6 @@
 // Pathfinder - service worker: pliki apki i bibliotek w pamięci, żeby startowała bez zasięgu.
 // Mapy, trasy z OSRM, wysokości i logowanie Google zawsze idą prosto do sieci.
-const VERSION = 'pf-2026-12-31j';
+const VERSION = 'pf-2026-12-31k';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/logo-96.png', './icons/favicon-48.png', './icons/apple-touch-icon.png'];
 const LIB_HOSTS = ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
