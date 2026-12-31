@@ -188,6 +188,11 @@ path.pf-hit{cursor:grab}
 .pmenu .det a{color:var(--aqua)}
 .mk svg{transform:rotate(45deg);width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mkform{min-width:244px}
+.pickl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.pmenu .pickl button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px}
+.pickl i{width:26px;height:26px;border-radius:9px;background:var(--c);display:grid;place-items:center;flex:none}
+.pickl i svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pickl small{display:block;color:var(--ink2);font-size:11.5px;font-weight:600}
 .mkform .km{display:block;color:var(--ink2);font-size:12px;font-weight:700;margin:-4px 0 8px}
 .mkgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
 .pmenu .mkgrid button{display:flex;align-items:center;gap:7px;padding:7px 9px;text-align:left;font-size:12.5px}
@@ -202,6 +207,7 @@ path.pf-hit{cursor:grab}
 .mkrow:hover{background:rgba(255,255,255,.04)}
 .tl .dot.pin2 svg{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tl small.note{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl small.note a{color:var(--aqua);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .tl.passed{background:linear-gradient(160deg,rgba(22,120,72,.34),rgba(6,64,42,.26));box-shadow:inset 0 0 0 1px rgba(74,222,128,.32),0 0 16px rgba(21,128,61,.28);border-radius:16px}
 .tl.passed b{color:#dcfce7}
 .passbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 4px 8px;color:#86efac;font-size:12px;font-weight:800;letter-spacing:.3px}
@@ -304,6 +310,18 @@ path.pf-hit{cursor:grab}
 #driveCard .act{height:42px;font-size:13px;padding:0 14px}
 #driveCard.syncing .dh svg{animation:pfspin 1.4s linear infinite}
 @keyframes pfspin{to{transform:rotate(360deg)}}
+.nameBox{flex:1;position:relative;display:flex}
+.nameBox input{padding-right:46px!important}
+.nameBox input[readonly]{cursor:default;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(125,211,252,.1)!important;background:rgba(255,255,255,.04)!important}
+#renameBtn{position:absolute;right:5px;top:5px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--ink2);background:rgba(255,255,255,.07)}
+#renameBtn[hidden]{display:none}
+#renameBtn.ok{background:var(--grad);color:#03202f}
+#renameBtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#saveAsRow{display:flex;gap:8px;align-items:center;margin:8px 2px 0}
+#saveAsRow[hidden]{display:none}
+#saveAsBtn{color:var(--aqua);font-size:13px;font-weight:800;padding:4px 2px}
+#saveAsRow input{flex:1;height:42px;border-radius:14px;border:0;padding:0 12px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px var(--aqua);color:var(--ink);font:600 15px Manrope,sans-serif;outline:none}
+#saveAsRow .act{height:42px;padding:0 14px;font-size:13px}
 .saveRow input{flex:1;height:48px;border-radius:16px;border:0;padding:0 14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(125,211,252,.16);color:var(--ink);font:600 16px Manrope,sans-serif;outline:none}
 .saveRow input::placeholder{color:var(--ink3)}
 .saveRow input:focus{box-shadow:inset 0 0 0 1.5px var(--aqua)}
@@ -371,6 +389,11 @@ body.navmode #sheet,body.navmode #hint{display:none}
 .ov-head b{font:700 20px Sora,sans-serif}
 .ov-head button{width:38px;height:38px;border-radius:19px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:var(--ink)}
 .ov-head svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#driveBar{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;margin:0 0 10px;border-radius:14px;background:rgba(251,191,36,.12);box-shadow:inset 0 0 0 1px rgba(251,191,36,.45);color:#fde68a;font-size:12.5px;font-weight:700}
+#driveBar[hidden]{display:none}
+#driveBar svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#driveBar span{flex:1}
+#driveBar b{flex:none;padding:6px 10px;border-radius:10px;background:#fbbf24;color:#3b2a03;font-size:12.5px}
 #routesTabs{display:flex;gap:6px;padding:0 0 10px}
 #routesTabs button{flex:1;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800;font-size:14px;color:var(--ink2);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12)}
 #routesTabs button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -408,6 +431,7 @@ body.navmode #sheet,body.navmode #hint{display:none}
 <div id="ovBack" hidden></div>
 <section id="routesOv" class="glass" aria-label="Moje trasy" hidden>
   <div class="ov-head"><b>Moje trasy</b><span class="sp"></span><button id="cloudBtn" class="off" aria-label="Dysk Google" title="Dysk Google"><svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.4 9.1 4.75 4.75 0 0 0 7 18.5z"/><path class="ck" d="M9.5 13.6l2 2 3.6-3.8"/><path class="x" d="M4 4l16 16"/></svg></button><button id="routesClose" aria-label="Zamknij listę tras"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <button id="driveBar" type="button" hidden><svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.4 9.1 4.75 4.75 0 0 0 7 18.5z"/><path d="M12 11v3M12 16.2v.3"/></svg><span>Dysk czeka na dotknięcie, żeby pobrać trasy z innych urządzeń</span><b>Synchronizuj</b></button>
   <button id="newRoute">+ Nowa trasa</button>
   <div id="routesTabs" role="tablist"><button data-k="water" role="tab"><svg viewBox="0 0 24 24"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>Woda <span></span></button><button data-k="land" role="tab"><svg viewBox="0 0 24 24"><path d="M3 19l6-10 4 6 2.5-3.5L21 19z"/></svg>Pieszo <span></span></button></div>
   <input id="routesSearch" type="search" placeholder="Szukaj trasy" autocomplete="off" aria-label="Szukaj trasy">
@@ -465,7 +489,8 @@ body.navmode #sheet,body.navmode #hint{display:none}
   </div>
   <div id="more">
     <h3 id="routesH">TA TRASA</h3>
-    <div class="saveRow"><input id="routeName" type="text" maxlength="60" autocomplete="off" aria-label="Nazwa trasy"><button class="act pri" id="saveRouteBtn">Zapisz</button></div>
+    <div class="saveRow"><div class="nameBox"><input id="routeName" type="text" maxlength="60" autocomplete="off" aria-label="Nazwa trasy"><button id="renameBtn" type="button" aria-label="Zmień nazwę trasy" title="Zmień nazwę trasy"><svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></div><button class="act pri" id="saveRouteBtn">Zapisz</button></div>
+    <div id="saveAsRow"><button id="saveAsBtn" type="button">Zapisz jako nową trasę</button></div>
     <div id="saveState" class="savest" hidden></div>
     <button class="act" id="allRoutesBtn"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span id="allRoutesLbl">Moje trasy</span><svg class="i chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <h3>PROFIL WYSOKOŚCI</h3>
@@ -1103,7 +1128,7 @@ async function tryAddPoint(ll){
   if(ok){ addPoint(ll); return; }
   const box = document.createElement('div'); box.className = 'pmenu';
   box.innerHTML = '<b>Tu nie ma rzeki</b><span class="det">Najbliższa rzeka albo kanał jest dalej niż 1,5 km. Ten punkt połączy się z trasą linią prostą.</span><div class="row"><button class="pri" data-a="add">Dodaj linią prostą</button><button data-a="no">Anuluj</button></div>';
-  const pop = L.popup({closeButton:false, autoPan:true}).setLatLng(ll).setContent(box).openOn(map);
+  const pop = L.popup({closeButton:false, autoPan:true, autoPanPaddingTopLeft:popPad()}).setLatLng(ll).setContent(box).openOn(map);
   box.querySelector('[data-a="add"]').onclick = () => { map.closePopup(pop); addPoint(ll); };
   box.querySelector('[data-a="no"]').onclick = () => map.closePopup(pop);
 }
@@ -1249,7 +1274,7 @@ function pointMenu(k, marker){
     `<div class="row"><button class="del">Usuń punkt</button></div>`;
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setSegMode(k, b.dataset.m));
   el.querySelector('.del').onclick = () => deletePoint(k);
-  L.popup({offset:[0,-8]}).setLatLng(marker.getLatLng()).setContent(el).openOn(map);
+  L.popup({offset:[0,-8], autoPanPaddingTopLeft:popPad()}).setLatLng(marker.getLatLng()).setContent(el).openOn(map);
 }
 
 function render(){
@@ -1371,6 +1396,7 @@ function markProgress(ll){
   progress.d = p.d; store.set('progress', progress);
   if(passedCount() !== before) renderMarkList();
 }
+const popPad = () => [isWide() ? 420 : 10, 80];   // na komputerze panel zajmuje lewą stronę mapy
 function placed(){
   return marks.map(m => ({m, p:project(m)})).map(o => ({...o, on:!!(o.p && o.p.off <= OFF_MAX)}))
     .sort((a, b) => (b.on - a.on) || (a.on ? a.p.d - b.p.d : 0));
@@ -1393,7 +1419,7 @@ function renderMarks(){
   marks.forEach(m => {
     const mk = L.marker([m.lat, m.lng], {icon:mkIcon(m.type), draggable:!navMode, autoPan:true, zIndexOffset:800, bubblingMouseEvents:false}).addTo(markLayer);
     mk.bindTooltip(esc(m.name || MK[m.type]?.pl), {direction:'top', className:'mktip'});
-    mk.on('click', () => { mk.closeTooltip(); markMenu(m, mk.getLatLng()); });
+    mk.on('click', () => { mk.closeTooltip(); if(!pinChooser(mk.getLatLng())) markMenu(m, mk.getLatLng()); });
     mk.on('dragend', ev => {
       const ll = ev.target.getLatLng(), p = project(ll);
       enqueue(async () => { const q = p && p.off <= OFF_MAX ? p : ll; m.lat = q.lat; m.lng = q.lng; });
@@ -1439,7 +1465,7 @@ function markMenu(m, ll){
     enqueue(async () => { marks = marks.filter(x => x !== m); });
   });
   L.DomEvent.disableClickPropagation(el);
-  L.popup({offset:[0, isNew ? -6 : -30], minWidth:250, maxWidth:300, autoPanPaddingTopLeft:[10, 80]}).setLatLng(isNew ? (on ? [p.lat, p.lng] : ll) : [m.lat, m.lng]).setContent(el).openOn(map);
+  L.popup({offset:[0, isNew ? -6 : -30], minWidth:250, maxWidth:300, autoPanPaddingTopLeft:popPad()}).setLatLng(isNew ? (on ? [p.lat, p.lng] : ll) : [m.lat, m.lng]).setContent(el).openOn(map);
 }
 
 function passBar(){ const n = passedCount(); return n ? `<div class="passbar"><span>MINIĘTE PUNKTY: ${n}</span><button data-pass="reset">Wyczyść</button></div>` : ''; }
@@ -1521,7 +1547,8 @@ function autoDetails(it){
   if(t.tents === 'yes') out.push('namioty');
   if(t.fee) out.push(t.fee === 'no' ? 'bezpłatnie' : 'płatne');
   if(t.opening_hours) out.push('otwarte: ' + esc(t.opening_hours));
-  if(t.phone || t['contact:phone']) out.push('tel. ' + esc(t.phone || t['contact:phone']));
+  const tel = t.phone || t['contact:phone'];
+  if(tel) out.push(`<a href="tel:${esc(tel.split(';')[0].replace(/[^+\d]/g, ''))}">tel. ${esc(tel.split(';')[0])}</a>`);
   if(t.description) out.push(esc(t.description));
   const www = t.website || t['contact:website'];
   if(www && /^https?:\/\//.test(www)) out.push(`<a href="${esc(www)}" target="_blank" rel="noopener">strona www</a>`);
@@ -1636,17 +1663,31 @@ function renderAuto(){
     const k = AK[o.it.kind];
     const mk = L.marker([o.it.lat, o.it.lng], {icon:L.divIcon({className:'', html:`<div class="mk auto" style="--c:${k.c}"><svg viewBox="0 0 24 24">${k.svg}</svg></div>`, iconSize:[30,30], iconAnchor:[15,32], popupAnchor:[0,-28], tooltipAnchor:[0,-26]}), zIndexOffset:o.isObst ? 700 : 600, bubblingMouseEvents:false}).addTo(autoLayer);
     mk.bindTooltip(esc(autoTitle(o.it)), {direction:'top', className:'mktip'});
-    mk.on('click', () => { mk.closeTooltip(); autoMenu(o); });
+    mk.on('click', () => { mk.closeTooltip(); if(!pinChooser(mk.getLatLng())) autoMenu(o); });
     autoRefs.set(o.it.id, mk);
   }
 }
 
+// Gdy pod palcem leży kilka pinezek (np. camping tuż przy jazie), pokazujemy listę do wyboru zamiast zgadywać.
+function pinChooser(ll){
+  const c = map.latLngToContainerPoint(ll), near = [];
+  for(const o of autoVisible()){ const q = map.latLngToContainerPoint([o.it.lat, o.it.lng]); if(q.distanceTo(c) < 26) near.push({t:autoTitle(o.it), sub:AK[o.it.kind].pl, c:AK[o.it.kind].c, svg:AK[o.it.kind].svg, go:() => autoMenu(o)}); }
+  for(const m of marks){ const q = map.latLngToContainerPoint([m.lat, m.lng]); if(q.distanceTo(c) < 26){ const k = MK[m.type] || MK.inne; near.push({t:m.name || k.pl, sub:k.pl, c:k.c, svg:mkSvg(m.type).replace(/^<svg[^>]*>|<\/svg>$/g, ''), go:() => markMenu(m, L.latLng(m.lat, m.lng))}); } }
+  if(near.length < 2) return false;
+  const el = document.createElement('div'); el.className = 'pmenu';
+  el.innerHTML = '<b>Który punkt?</b><div class="pickl">' + near.map((n, i) => `<button data-i="${i}"><i style="--c:${n.c}"><svg viewBox="0 0 24 24">${n.svg}</svg></i><span>${esc(n.t)}<small>${esc(n.sub)}</small></span></button>`).join('') + '</div>';
+  el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { map.closePopup(); setTimeout(() => near[+b.dataset.i].go(), 30); });
+  L.DomEvent.disableClickPropagation(el);
+  L.popup({offset:[0, -28], minWidth:220, autoPanPaddingTopLeft:popPad()}).setLatLng(ll).setContent(el).openOn(map);
+  return true;
+}
 function autoMenu(o){
   const it = o.it, k = AK[it.kind], det = autoDetails(it);
   const el = document.createElement('div'); el.className = 'pmenu mkform';
   el.innerHTML = `<b>${esc(autoTitle(it))}</b>
     <span class="km">${autoTitle(it) !== k.pl ? esc(k.pl) + ' · ' : ''}${fmtKm(o.p.d)} km od startu${o.p.off > 60 ? ' · ' + Math.round(o.p.off / 10) * 10 + ' m od rzeki' : ''}</span>
     ${det ? `<span class="det">${det}</span>` : ''}
+    ${!/strona www/.test(det) && ['camping', 'schronisko'].includes(it.kind) ? `<span class="det"><a href="https://www.google.com/search?q=${encodeURIComponent(autoTitle(it) + ' ' + (it.tags['addr:city'] || it.tags['addr:place'] || k.pl.split(' /')[0]))}" target="_blank" rel="noopener">Szukaj w internecie</a> (w OSM nie ma strony)</span>` : ''}
     <span class="det">Z OpenStreetMap · <a href="https://www.openstreetmap.org/${({n:'node', w:'way', r:'relation'})[it.id[0]]}/${it.id.slice(1)}" target="_blank" rel="noopener">zobacz w OSM</a></span>
     <div class="row"><button class="pri keep">Zachowaj jako mój</button><button class="hide">Ukryj</button></div>`;
   el.querySelector('.keep').onclick = () => {
@@ -1663,7 +1704,7 @@ function autoMenu(o){
     enqueue(async () => { autoHide = [...autoHide, ...o.ids]; store.set('autoHide', autoHide); });
   };
   L.DomEvent.disableClickPropagation(el);
-  L.popup({offset:[0, -28], minWidth:240, maxWidth:300, autoPanPaddingTopLeft:[10, 80]}).setLatLng([it.lat, it.lng]).setContent(el).openOn(map);
+  L.popup({offset:[0, -28], minWidth:240, maxWidth:300, autoPanPaddingTopLeft:popPad()}).setLatLng([it.lat, it.lng]).setContent(el).openOn(map);
 }
 
 function autoListHtml(){
@@ -1676,14 +1717,15 @@ function autoListHtml(){
   const cnt = {}; vis.forEach(o => cnt[o.it.kind] = (cnt[o.it.kind] || 0) + 1);
   const sum = Object.keys(AK).filter(k => cnt[k]).map(k => cnt[k] + ' ' + plural(cnt[k], AK[k].f)).join(', ');
   return `<div class="autoh"><span>PRZY TRASIE: ${esc(sum).toUpperCase()}</span>${hid}</div>` + vis.map(o => {
-    const k = AK[o.it.kind], det = autoDetails(o.it).replace(/<[^>]+>/g, ''), title = autoTitle(o.it);
-    const sub = [title !== k.pl ? k.pl : '', o.p.off > 60 && !o.isObst ? Math.round(o.p.off / 10) * 10 + ' m od rzeki' : '', det].filter(Boolean).join(' · ');
-    return `<div class="tl mkrow auto${isPassed(o.p.d) ? ' passed' : ''}" data-auto-id="${esc(o.it.id)}" style="--c:${k.c}"><span class="dot pin2"><svg viewBox="0 0 24 24">${k.svg}</svg></span><span style="flex:1;min-width:0"><b>${esc(title)}</b>${sub ? `<small class="note">${esc(sub)}</small>` : ''}</span><span class="r num">${fmtKm(o.p.d)} km</span></div>`;
+    const k = AK[o.it.kind], det = autoDetails(o.it), title = autoTitle(o.it);
+    const sub = [title !== k.pl ? esc(k.pl) : '', o.p.off > 60 && !o.isObst ? Math.round(o.p.off / 10) * 10 + ' m od rzeki' : '', det].filter(Boolean).join(' · ');
+    return `<div class="tl mkrow auto${isPassed(o.p.d) ? ' passed' : ''}" data-auto-id="${esc(o.it.id)}" style="--c:${k.c}"><span class="dot pin2"><svg viewBox="0 0 24 24">${k.svg}</svg></span><span style="flex:1;min-width:0"><b>${esc(title)}</b>${sub ? `<small class="note">${sub}</small>` : ''}</span><span class="r num">${fmtKm(o.p.d)} km</span></div>`;
   }).join('');
 }
 function bindAutoList(box){
   box.querySelector('[data-auto="retry"]')?.addEventListener('click', () => { autoPts = null; refreshAuto(); });
   box.querySelector('[data-auto="unhide"]')?.addEventListener('click', () => enqueue(async () => { autoHide = []; store.set('autoHide', autoHide); }));
+  box.querySelectorAll('.mkrow a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));   // link otwiera stronę, nie punkt na mapie
   box.querySelectorAll('[data-auto-id]').forEach(r => r.onclick = () => {
     const o = autoVisible().find(x => x.it.id === r.dataset.autoId); if(!o) return;
     if(!isWide()) sheet.classList.add('closed');
@@ -1948,6 +1990,7 @@ map.on('dragstart zoomstart', () => { userMoved = true; });
 map.on('movestart', () => { mapMoving = true; });
 map.on('moveend zoomend', () => { mapMoving = false; if(userMoved){ userMoved = false; blockTapUntil = Math.max(blockTapUntil, Date.now() + 250); } });
 mc.addEventListener('pointerdown', e => {
+  if(e.isPrimary) touchIds.clear();   // zgubione puszczenie palca nie może na stałe blokować stuknięć
   touchIds.add(e.pointerId);
   if(touchIds.size > 1) blockTapUntil = Date.now() + 600;            // dwa palce = przybliżanie
   if(mapMoving && userMoved) blockTapUntil = Date.now() + 600;       // dotknięcie zatrzymuje rozpędzoną mapę
@@ -1995,7 +2038,52 @@ const defaultName = () => 'Trasa ' + new Date().toLocaleDateString('pl-PL');
 const fmtDate = t => new Date(t).toLocaleDateString('pl-PL', {day:'numeric', month:'short', year:'numeric'});
 $('#routeName').placeholder = defaultName();
 $('#routeName').value = routesMeta.find(r => r.id === currentId)?.name || '';
-$('#routeName').onkeydown = e => { if(e.key === 'Enter'){ drive.gesture(); saveRoute(); } };
+// Nazwa zapisanej trasy jest zablokowana - zmienia ją dopiero ołówek, i to w tej samej trasie (bez tworzenia nowej).
+// Nowa, jeszcze niezapisana trasa ma pole otwarte, żeby od razu nadać jej nazwę.
+const PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>', OKI = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const sameName = (a, b) => a.trim().toLocaleLowerCase('pl') === b.trim().toLocaleLowerCase('pl');
+const nameTaken = (name, exceptId) => routesMeta.find(r => r.id !== exceptId && sameName(r.name, name));
+let renaming = false;
+function syncNameField(){
+  const inp = $('#routeName'), b = $('#renameBtn'), saved = !!routesMeta.find(r => r.id === currentId);
+  if(renaming && saved) return;
+  renaming = false;
+  inp.readOnly = saved; b.hidden = !saved; b.classList.remove('ok'); b.innerHTML = PEN;
+  $('#saveAsRow').hidden = !saved;
+}
+function endRename(ok){
+  if(!renaming) return;
+  const inp = $('#routeName'), cur = routesMeta.find(r => r.id === currentId);
+  renaming = false;
+  if(ok && cur && inp.value.trim() && !sameName(inp.value, cur.name) && nameTaken(inp.value, cur.id)){ toast(`Trasa „${inp.value.trim()}” już istnieje. Wybierz inną nazwę.`); renaming = true; inp.focus(); return; }
+  if(ok && cur && inp.value.trim() && inp.value.trim() !== cur.name) renameRoute(cur.id, inp.value);
+  else if(cur) inp.value = cur.name;
+  syncNameField();
+}
+$('#renameBtn').onmousedown = e => e.preventDefault();
+$('#renameBtn').onclick = () => {
+  const inp = $('#routeName');
+  if(renaming){ endRename(true); return; }
+  renaming = true; inp.readOnly = false; $('#renameBtn').classList.add('ok'); $('#renameBtn').innerHTML = OKI;
+  inp.focus(); inp.select();
+};
+$('#routeName').onkeydown = e => {
+  if(renaming){ if(e.key === 'Enter') endRename(true); if(e.key === 'Escape') endRename(false); return; }
+  if(e.key === 'Enter'){ drive.gesture(); saveRoute(); }
+};
+$('#routeName').onblur = () => setTimeout(() => endRename(true), 120);
+// zapis jako nowa trasa: osobny przycisk, pyta o nazwę, stara trasa zostaje nietknięta
+$('#saveAsBtn').onclick = () => {
+  const cur = routesMeta.find(r => r.id === currentId), row = $('#saveAsRow');
+  row.innerHTML = '<input type="text" maxlength="60" aria-label="Nazwa nowej trasy"><button class="act pri" data-a="ok">Zapisz</button><button class="act" data-a="no">Anuluj</button>';
+  const inp = row.querySelector('input'); inp.value = cur ? cur.name + ' 2' : ''; inp.focus(); inp.select();
+  const close = () => { row.innerHTML = '<button id="saveAsBtn" type="button">Zapisz jako nową trasę</button>'; $('#saveAsBtn').onclick = saveAsHandler; };
+  const go = () => { const n = inp.value.trim(); if(!n) return inp.focus(); if(nameTaken(n)){ toast(`Trasa „${n}” już istnieje. Wybierz inną nazwę.`); return inp.focus(); } drive.gesture(); saveRoute({asNew:true, name:n}).then(close); };
+  row.querySelector('[data-a="ok"]').onclick = go; row.querySelector('[data-a="no"]').onclick = close;
+  inp.onkeydown = e => { if(e.key === 'Enter') go(); if(e.key === 'Escape') close(); };
+};
+const saveAsHandler = $('#saveAsBtn').onclick;
+syncNameField();
 
 function armButton(btn, label, ms = 3000){
   if(btn.dataset.armed){ return true; }
@@ -2006,6 +2094,7 @@ function armButton(btn, label, ms = 3000){
 
 function renderRoutes(){
   const cur = routesMeta.find(r => r.id === currentId);
+  if(typeof syncNameField === 'function') try{ syncNameField(); }catch(e){}
   const rt = $('#routeTitle'); rt.textContent = cur ? cur.name + (dirty ? ' (niezapisane zmiany)' : '') : ''; rt.classList.toggle('on', !!cur);
   const box = $('#routeList');
   $('#allRoutesLbl').textContent = routesMeta.length ? `Moje trasy (${routesMeta.length})` : 'Moje trasy';
@@ -2049,6 +2138,7 @@ function startRename(id){
 async function renameRoute(id, val){
   const m = routesMeta.find(r => r.id === id), name = val.trim().slice(0, 60);
   if(!m || !name || name === m.name){ renderRoutes(); return; }
+  if(nameTaken(name, id)){ toast(`Trasa „${name}” już istnieje. Wybierz inną nazwę.`); renderRoutes(); return; }
   const r = await idb.get('route:' + id);
   if(r){ r.name = name; await idb.put('route:' + id, r); }
   const old = m.name;
@@ -2068,13 +2158,14 @@ function routeKind(sg){
   return l > w ? 'land' : 'water';
 }
 
-async function saveRoute(){
+async function saveRoute(opt = {}){
   if(!segs.length){ toast('Najpierw narysuj trasę (co najmniej dwa punkty).'); return; }
   if(pending){ toast('Poczekaj chwilę, trasa jeszcze się liczy.'); return; }
-  const name = ($('#routeName').value.trim() || defaultName()).slice(0, 60);
-  const cur = routesMeta.find(r => r.id === currentId);
-  // ta sama nazwa = nadpisanie bieżącej trasy, inna nazwa = nowa trasa
-  const id = cur && cur.name === name ? cur.id : 'r' + Date.now().toString(36);
+  const cur = opt.asNew ? null : routesMeta.find(r => r.id === currentId);
+  // „Zapisz” zawsze nadpisuje otwartą trasę; nowa powstaje tylko przy pierwszym zapisie albo przez „Zapisz jako nową”
+  const name = (opt.name || (cur ? cur.name : $('#routeName').value.trim()) || defaultName()).slice(0, 60);
+  if(!cur && !opt.asNew && nameTaken(name) && !armButton($('#saveRouteBtn'), 'Zapisać?')){ toast(`Trasa „${name}” już istnieje. Zmień nazwę albo dotknij jeszcze raz, żeby zapisać drugą o tej samej nazwie.`, 4500); return; }
+  const id = cur ? cur.id : 'r' + Date.now().toString(36);
   const ok = await idb.put('route:' + id, {name, pts, segs, marks, auto:autoPts, autoHide, saved:Date.now()});
   if(ok == null){ toast('Nie udało się zapisać trasy w przeglądarce.'); return; }
   const meta = {...(routesMeta.find(r => r.id === id) || {}), id, name, dist:totals().total, n:pts.length, kind:routeKind(segs), updated:Date.now()};
@@ -2260,6 +2351,7 @@ const drive = (() => {
     c.className = k;
     c.title = {off:'Dysk Google: nie połączono', sync:'Dysk Google: synchronizuję...', err:'Dysk Google: wymaga uwagi', ok:'Dysk Google: zsynchronizowano'}[k];
     c.setAttribute('aria-label', c.title);
+    const bar = $('#driveBar'); if(bar) bar.hidden = !(st && !busy && (err === 'auth' || !valid()));
   }
   function ui(){
     cloud();
@@ -2327,6 +2419,7 @@ function closeSettings(){ $('#setOv').hidden = true; $('#ovBack').hidden = $('#r
 $('#settingsBtn').onclick = () => $('#setOv').hidden ? openSettings() : closeSettings();
 $('#setClose').onclick = closeSettings;
 $('#cloudBtn').onclick = () => openSettings('#setDriveH');
+$('#driveBar').onclick = () => $('#driveBtn').click();   // dotknięcie = gest, więc Google może od razu odświeżyć połączenie
 $('#routesBtn').onclick = () => $('#routesOv').hidden ? openRoutes() : closeRoutes();
 $('#allRoutesBtn').onclick = openRoutes;
 $('#routesClose').onclick = closeRoutes;
@@ -2539,7 +2632,7 @@ function navRouteMenu(ll){
   };
   el.querySelector('.mk2').onclick = () => { map.closePopup(); markMenu(null, ll); };
   L.DomEvent.disableClickPropagation(el);
-  L.popup({offset:[0, -6]}).setLatLng([p.lat, p.lng]).setContent(el).openOn(map);
+  L.popup({offset:[0, -6], autoPanPaddingTopLeft:popPad()}).setLatLng([p.lat, p.lng]).setContent(el).openOn(map);
 }
 
 /* ================= start ================= */
