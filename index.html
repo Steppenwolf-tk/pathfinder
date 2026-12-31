@@ -1280,7 +1280,8 @@ function pointMenu(k, marker){
   L.popup({offset:[0,-8], autoPanPaddingTopLeft:popPad()}).setLatLng(marker.getLatLng()).setContent(el).openOn(map);
 }
 
-function waveKind(){ const land = segs.some(x => x) ? routeKind(segs) === 'land' : mode === 'land'; $('#sheet').classList.toggle('landroute', land); }
+// pasek pod dystansem idzie za wybranym trybem: Ląd = szosa, Woda i Przenoska = fala
+function waveKind(){ $('#sheet').classList.toggle('landroute', mode === 'land'); }
 function render(){
   waveKind();
   routeLayer.clearLayers();
@@ -2214,6 +2215,7 @@ async function openRoute(id, btn){
   enqueue(async () => {
     pts = r.pts; segs = r.segs; marks = Array.isArray(r.marks) ? r.marks : []; autoPts = r.auto || null; autoHide = r.autoHide || []; currentId = id; store.set('currentId', id); dirty = false; store.set('dirty', false);
     $('#routeName').value = r.name;
+    setMode(routeKind(segs) === 'land' ? 'land' : 'water');   // trasa otwiera się w trybie, w którym była rysowana
     undoStack.length = 0; saveUndo();
     const all = segs.flatMap(s => s.coords || []);
     if(all.length) map.fitBounds(L.latLngBounds(all), fitPad());
