@@ -248,8 +248,8 @@ path.pf-hit{cursor:grab}
 #elevChips{display:flex;gap:10px;margin-left:auto;font-size:14px;color:var(--ink2)}
 #elevChips span{display:flex;align-items:center;gap:3px}
 #elevChips svg{width:14px;height:14px;color:var(--aqua)}
-.wave{height:20px;margin:-4px 0 6px;opacity:.6;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='20'%20viewBox='0%200%20120%2020'%3E%3Cpath%20d='M0%209%20Q15%204%2030%209%20T60%209%20T90%209%20T120%209'%20fill='none'%20stroke='%235eead4'%20stroke-width='1.6'/%3E%3Cpath%20d='M0%2013%20Q15%208%2030%2013%20T60%2013%20T90%2013%20T120%2013'%20fill='none'%20stroke='%2322d3ee'%20stroke-opacity='.45'%20stroke-width='1.2'/%3E%3C/svg%3E") repeat-x 0 0/120px 20px;animation:wave 6s linear infinite;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
-@keyframes wave{to{background-position:-120px 0}}
+.wave{position:relative;height:22px;margin:-5px 0 5px;overflow:hidden;pointer-events:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);}
+.wave svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #modes{display:flex;gap:6px;padding:0 12px 12px}
 .mode{flex:1;height:42px;border-radius:15px;flex-direction:row !important;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(125,211,252,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:13px;color:var(--ink2);transition:.2s}
 .mode svg{color:var(--c)}
@@ -444,7 +444,7 @@ body.navmode #sheet,body.navmode #hint{display:none}
     <span id="elevChips"></span>
     <span class="sub" id="sumAll"></span>
   </button>
-  <div class="wave" aria-hidden="true"></div>
+  <div class="wave" aria-hidden="true"><svg viewBox="0 0 800 22" preserveAspectRatio="none"><defs><linearGradient id="wvBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4" stop-opacity="0"/><stop offset=".5" stop-color="#5eead4" stop-opacity=".08"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient><filter id="wvRip" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.16" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="11s" values="0.011 0.16;0.015 0.21;0.011 0.16" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".35"/></filter></defs><rect width="800" height="22" fill="url(#wvBand)"/><g filter="url(#wvRip)" fill="none" stroke-linecap="round"><g><path d="M0 9.00 L20 10.25 L40 10.56 L60 9.69 L80 8.31 L100 7.44 L120 7.75 L140 9.00 L160 10.25 L180 10.56 L200 9.69 L220 8.31 L240 7.44 L260 7.75 L280 9.00 L300 10.25 L320 10.56 L340 9.69 L360 8.31 L380 7.44 L400 7.75 L420 9.00 L440 10.25 L460 10.56 L480 9.69 L500 8.31 L520 7.44 L540 7.75 L560 9.00 L580 10.25 L600 10.56 L620 9.69 L640 8.31 L660 7.44 L680 7.75 L700 9.00 L720 10.25 L740 10.56 L760 9.69 L780 8.31 L800 7.44 L820 7.75 L840 9.00 L860 10.25 L880 10.56 L900 9.69 L920 8.31 L940 7.44 L960 7.75 L980 9.00 L1000 10.25 L1020 10.56 L1040 9.69 L1060 8.31 L1080 7.44 L1100 7.75 L1120 9.00 L1140 10.25 L1160 10.56 L1180 9.69 L1200 8.31 L1220 7.44 L1240 7.75 L1260 9.00 L1280 10.25 L1300 10.56 L1320 9.69 L1340 8.31 L1360 7.44 L1380 7.75 L1400 9.00 L1420 10.25 L1440 10.56 L1460 9.69 L1480 8.31 L1500 7.44 L1520 7.75 L1540 9.00 L1560 10.25 L1580 10.56 L1600 9.69" stroke="#ccfbf1" stroke-opacity=".38" stroke-width="1"/><path d="M0 14.16 L20 13.60 L40 12.14 L60 11.98 L80 13.36 L100 14.20 L120 13.22 L140 11.91 L160 12.24 L180 13.72 L200 14.11 L220 12.83 L240 11.81 L260 12.58 L280 13.99 L300 13.90 L320 12.45 L340 11.83 L360 12.97 L380 14.16 L400 13.60 L420 12.14 L440 11.98 L460 13.36 L480 14.20 L500 13.22 L520 11.91 L540 12.24 L560 13.72 L580 14.11 L600 12.83 L620 11.81 L640 12.58 L660 13.99 L680 13.90 L700 12.45 L720 11.83 L740 12.97 L760 14.16 L780 13.60 L800 12.14 L820 11.98 L840 13.36 L860 14.20 L880 13.22 L900 11.91 L920 12.24 L940 13.72 L960 14.11 L980 12.83 L1000 11.81 L1020 12.58 L1040 13.99 L1060 13.90 L1080 12.45 L1100 11.83 L1120 12.97 L1140 14.16 L1160 13.60 L1180 12.14 L1200 11.98 L1220 13.36 L1240 14.20 L1260 13.22 L1280 11.91 L1300 12.24 L1320 13.72 L1340 14.11 L1360 12.83 L1380 11.81 L1400 12.58 L1420 13.99 L1440 13.90 L1460 12.45 L1480 11.83 L1500 12.97 L1520 14.16 L1540 13.60 L1560 12.14 L1580 11.98 L1600 13.36" stroke="#67e8f9" stroke-opacity=".22" stroke-width="1.4"/><path d="M0 16.61 L20 16.04 L40 15.45 L60 15.12 L80 15.20 L100 15.66 L120 16.27 L140 16.76 L160 16.89 L180 16.61 L200 16.04 L220 15.45 L240 15.12 L260 15.20 L280 15.66 L300 16.27 L320 16.76 L340 16.89 L360 16.61 L380 16.04 L400 15.45 L420 15.12 L440 15.20 L460 15.66 L480 16.27 L500 16.76 L520 16.89 L540 16.61 L560 16.04 L580 15.45 L600 15.12 L620 15.20 L640 15.66 L660 16.27 L680 16.76 L700 16.89 L720 16.61 L740 16.04 L760 15.45 L780 15.12 L800 15.20 L820 15.66 L840 16.27 L860 16.76 L880 16.89 L900 16.61 L920 16.04 L940 15.45 L960 15.12 L980 15.20 L1000 15.66 L1020 16.27 L1040 16.76 L1060 16.89 L1080 16.61 L1100 16.04 L1120 15.45 L1140 15.12 L1160 15.20 L1180 15.66 L1200 16.27 L1220 16.76 L1240 16.89 L1260 16.61 L1280 16.04 L1300 15.45 L1320 15.12 L1340 15.20 L1360 15.66 L1380 16.27 L1400 16.76 L1420 16.89 L1440 16.61 L1460 16.04 L1480 15.45 L1500 15.12 L1520 15.20 L1540 15.66 L1560 16.27 L1580 16.76 L1600 16.89" stroke="#fff" stroke-opacity=".14" stroke-width=".8"/><animateTransform attributeName="transform" type="translate" from="0 0" to="-800 0" dur="38s" repeatCount="indefinite"/></g></g></svg></div>
   <div id="navbox"></div>
   <div id="modes">
     <button class="mode" data-m="water" style="--c:var(--water)"><svg class="i" viewBox="0 0 24 24"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>Woda</button>
@@ -2358,6 +2358,14 @@ function updateNav(ll){
   nb.classList.add('on'); measurePeek();
 }
 
+
+// fala pod dystansem: zatrzymana w nawigacji, przy schowanej karcie i przy ustawieniu „ogranicz animacje”
+{
+  const wsvg = document.querySelector('#sheet .wave svg'), rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const upd = () => { if(!wsvg) return; (rm.matches || document.hidden || document.body.classList.contains('navmode')) ? wsvg.pauseAnimations() : wsvg.unpauseAnimations(); };
+  rm.addEventListener?.('change', upd); document.addEventListener('visibilitychange', upd);
+  new MutationObserver(upd).observe(document.body, {attributes:true, attributeFilter:['class']}); upd();
+}
 
 /* ================= tryb nawigacji ================= */
 // Uproszczony ekran na spływ / wędrówkę: ile do mety dnia, dwa najbliższe punkty przed Tobą. Mapy nie da się tu
