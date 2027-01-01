@@ -660,6 +660,7 @@ setBase(store.get('base2', 'liberty'));
 
 map.createPane('route'); map.getPane('route').style.zIndex = 450;
 const routeLayer = L.layerGroup().addTo(map);
+const progLayer = L.layerGroup().addTo(map);   // przebyta część trasy (szara) rysowana na wierzchu
 const importLayer = L.layerGroup().addTo(map);
 const hoverDot = L.circleMarker([0, 0], {radius:7, color:'#fff', weight:3, fillColor:'#22d3ee', fillOpacity:1, interactive:false});
 
@@ -1315,6 +1316,7 @@ function render(){
     }
   });
   geo = buildGeo();
+  drawProgress();
   renderMarks();
   renderAuto();
   pts.forEach((p, k) => {
@@ -1403,6 +1405,22 @@ const routeKey = () => pts.length ? (currentId || '') + ':' + pts[0].lat.toFixed
 const passedD = () => { try{ return (progress && progress.key && progress.key === routeKey()) ? progress.d : -1e9; }catch(e){ return -1e9; } };   // try: przy pierwszym rysowaniu część zmiennych jeszcze nie istnieje
 const isPassed = d => d <= passedD() + PASS;
 function passedCount(){ const d = passedD(); if(d < -1e8) return 0; try{ return placed().filter(o => o.on && o.p.d <= d + PASS).length + (autoOn ? autoVisible().filter(o => o.p.d <= d + PASS).length : 0); }catch(e){ return 0; } }
+// Przebyty odcinek: od startu do najdalszego miejsca, do którego doprowadził GPS - przygaszony szary, z kropką na końcu.
+function drawProgress(){
+  progLayer.clearLayers();
+  let d; try{ d = passedD(); }catch(e){ return; }   // przy pierwszym rysowaniu postęp może jeszcze nie istnieć
+  if(!geo || d <= 0) return;
+  const dd = Math.min(d, geo.total), line = [geo.all[0]];
+  let i = 1;
+  for(; i < geo.all.length && geo.cum[i] <= dd; i++) line.push(geo.all[i]);
+  if(i < geo.all.length){ const a = geo.all[i-1], b = geo.all[i], t = (dd - geo.cum[i-1]) / ((geo.cum[i] - geo.cum[i-1]) || 1); line.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+  if(line.length < 2) return;
+  const o = {pane:'route', interactive:false, lineCap:'round', lineJoin:'round'};
+  L.polyline(line, {...o, color:'#475569', weight:16, opacity:.22}).addTo(progLayer);
+  L.polyline(line, {...o, color:'#e2e8f0', weight:8.5, opacity:.95}).addTo(progLayer);
+  L.polyline(line, {...o, color:'#94a3b8', weight:5, opacity:1}).addTo(progLayer);
+  if(dd < geo.total - 20) L.circleMarker(line[line.length - 1], {pane:'route', radius:5.5, color:'#fff', weight:2.5, fillColor:'#64748b', fillOpacity:1, interactive:false}).addTo(progLayer);
+}
 function markProgress(ll){
   if(!geo) return;
   const p = project({lat:ll[0], lng:ll[1]}), k = routeKey();
@@ -1411,6 +1429,7 @@ function markProgress(ll){
   if(p.d <= progress.d) return;
   const before = passedCount();
   progress.d = p.d; store.set('progress', progress);
+  drawProgress();
   if(passedCount() !== before) renderMarkList();
 }
 const popPad = () => [isWide() ? 420 : 10, 80];   // na komputerze panel zajmuje lewą stronę mapy
@@ -1486,7 +1505,7 @@ function markMenu(m, ll){
 }
 
 function passBar(){ const n = passedCount(); return n ? `<div class="passbar"><span>MINIĘTE PUNKTY: ${n}</span><button data-pass="reset">Wyczyść</button></div>` : ''; }
-function bindPassBar(box){ const b = box.querySelector('[data-pass="reset"]'); if(b) b.onclick = e => { if(!armButton(e.currentTarget, 'Na pewno?')) return; progress = null; store.set('progress', null); renderMarkList(); }; }
+function bindPassBar(box){ const b = box.querySelector('[data-pass="reset"]'); if(b) b.onclick = e => { if(!armButton(e.currentTarget, 'Na pewno?')) return; progress = null; store.set('progress', null); renderMarkList(); drawProgress(); }; }
 function renderMarkList(){
   const box = $('#markList');
   if(!marks.length){ box.innerHTML = passBar() + '<p class="muted" style="margin:0 4px">Dotknij trasy w dowolnym miejscu, żeby dodać znacznik, np. nocleg, wodę albo przeszkodę. Noclegi dzielą trasę na etapy dzienne.</p>' + autoListHtml(); bindAutoList(box); bindPassBar(box); return; }
